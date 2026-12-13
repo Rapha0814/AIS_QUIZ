@@ -1,0 +1,1333 @@
+{
+  "courses": [
+    {
+      "id": "llm",
+      "name": "LLM",
+      "source": "LLM_시험내용정리_빈칸정답삽입.ipynb",
+      "questions": [
+        {
+          "id": "llm-1",
+          "title": "1. tokenizing, detokenizing",
+          "prompt": "## 1. tokenizing, detokenizing",
+          "code": "# region  [token encoding]\n# TODO: 인코딩 메서드명을 채워 text를 토큰 ID로 변환하세요.\n# 힌트: `빈칸`에는 문자열을 토큰 ID 리스트로 바꾸는 인코딩 메서드 이름이 들어갑니다.\n# 힌트: `tokenizer.` 뒤 메서드 이름만 채우고 `allowed_special` 설정은 그대로 두면 됩니다.\nintegers = tokenizer.%%BLANK_0%%(text, allowed_special={\"<|endoftext|>\"})\n# endregion\nprint(integers)\n\n# region  [token decoding]\n# TODO: 디코딩 메서드명을 채워 토큰 ID를 문자열로 복원하세요.\n# 힌트: `빈칸`에는 토큰 ID 리스트를 다시 문자열로 바꾸는 디코딩 메서드 이름이 들어갑니다.\n# 힌트: `tokenizer.` 뒤 메서드 이름만 채우고 입력은 `integers` 그대로 사용하세요.\nstrings = tokenizer.%%BLANK_1%%(integers)\n# endregion\nprint(strings)",
+          "answers": [
+            "encode",
+            "decode"
+          ],
+          "explanation": "1. encode: 문자열을 tokenizer vocabulary의 token id 시퀀스로 바꾸는 인코딩 메서드입니다.\n2. decode: token id 시퀀스를 다시 사람이 읽을 수 있는 문자열로 복원하는 디코딩 메서드입니다.",
+          "hint": "`빈칸`에는 문자열을 토큰 ID 리스트로 바꾸는 인코딩 메서드 이름이 들어갑니다.\n`tokenizer.` 뒤 메서드 이름만 채우고 `allowed_special` 설정은 그대로 두면 됩니다.\n`빈칸`에는 토큰 ID 리스트를 다시 문자열로 바꾸는 디코딩 메서드 이름이 들어갑니다.\n`tokenizer.` 뒤 메서드 이름만 채우고 입력은 `integers` 그대로 사용하세요.",
+          "concept": "문자열을 tokenizer vocabulary의 token id 시퀀스로 바꾸는 인코딩 메서드입니다. token id 시퀀스를 다시 사람이 읽을 수 있는 문자열로 복원하는 디코딩 메서드입니다."
+        },
+        {
+          "id": "llm-2",
+          "title": "2. input, target 만들기",
+          "prompt": "## 2. input, target 만들기",
+          "code": "enc_text = tokenizer.encode(raw_text)\nprint(len(enc_text))\n\nenc_sample = enc_text[50:]\n\ncontext_size = 4\n\n# TODO: y 시퀀스가 x보다 한 칸 오른쪽으로 미루도록 인덱스를 채우세요.\nx = enc_sample[:context_size]\ny = enc_sample[%%BLANK_0%%:context_size+%%BLANK_1%%]",
+          "answers": [
+            "1",
+            "1"
+          ],
+          "explanation": "1. 1: next-token prediction에서는 target이 input보다 한 칸 오른쪽으로 밀려야 합니다.\n2. 1: next-token prediction에서는 target이 input보다 한 칸 오른쪽으로 밀려야 합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "next-token prediction에서는 target이 input보다 한 칸 오른쪽으로 밀려야 합니다."
+        },
+        {
+          "id": "llm-3",
+          "title": "3. dataset class 정의",
+          "prompt": "## 3. dataset class 정의",
+          "code": "        # 2. 슬라이딩 윈도우(Sliding Window)로 데이터 생성\n        # 전체 토큰 리스트를 훑으며 max_length 길이만큼 잘라냅니다.\n        # stride만큼 건너뛰며 반복합니다.\n        for i in range(0, len(token_ids) - max_length, stride):\n            # region [input 청크 생성]\n            # TODO: 입력 청크 슬라이싱 구간을 채우세요.\n            input_chunk = token_ids[%%BLANK_0%% : %%BLANK_1%% + max_length]\n            # endregion\n              \n            # GPT는 '다음 단어'를 맞추는 모델이므로, 정답은 입력보다 한 칸씩 뒤로 밀려있어야 합니다.\n            # region [target 청크 생성]\n            # TODO: 타깃 청크 슬라이싱 구간을 채우세요.\n            target_chunk = token_ids[%%BLANK_2%% + %%BLANK_3%% : %%BLANK_4%% + max_length + %%BLANK_5%%]\n            # endregion\n\n            # 추출한 데이터를 텐서(Tensor)로 변환하여 리스트에 저장합니다.\n            self.input_ids.append(torch.tensor(input_chunk))\n            self.target_ids.append(torch.tensor(target_chunk))\n\n    def __getitem__(self, idx):\n        # DataLoader가 데이터를 요청할 때 호출됩니다.\n        return self.input_ids[%%BLANK_6%%], self.target_ids[%%BLANK_7%%]",
+          "answers": [
+            "i",
+            "i",
+            "i",
+            "1",
+            "i",
+            "1",
+            "idx",
+            "idx"
+          ],
+          "explanation": "1. i: 슬라이딩 윈도우에서 현재 시작 위치를 기준으로 입력/타깃 구간을 자릅니다.\n2. i: 슬라이딩 윈도우에서 현재 시작 위치를 기준으로 입력/타깃 구간을 자릅니다.\n3. i: 슬라이딩 윈도우에서 현재 시작 위치를 기준으로 입력/타깃 구간을 자릅니다.\n4. 1: 해당 빈칸은 이 문제의 핵심 연산/API를 완성하는 값입니다.\n5. i: 슬라이딩 윈도우에서 현재 시작 위치를 기준으로 입력/타깃 구간을 자릅니다.\n6. 1: 해당 빈칸은 이 문제의 핵심 연산/API를 완성하는 값입니다.\n7. idx: Dataset의 __getitem__에서 요청된 샘플 인덱스로 입력과 타깃을 꺼냅니다.\n8. idx: Dataset의 __getitem__에서 요청된 샘플 인덱스로 입력과 타깃을 꺼냅니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "슬라이딩 윈도우에서 현재 시작 위치를 기준으로 입력/타깃 구간을 자릅니다. Dataset의 __getitem__에서 요청된 샘플 인덱스로 입력과 타깃을 꺼냅니다."
+        },
+        {
+          "id": "llm-4",
+          "title": "4. dataloader 만들기",
+          "prompt": "## 4. dataloader 만들기",
+          "code": "    # 데이터셋을 만듭니다.\n    dataset = GPTDatasetV1(txt, tokenizer, max_length, stride)\n\n    # 데이터 로더를 만듭니다.\n    # region [DataLoader 생성]\n    # TODO: DataLoader의 첫 번째 인자를 채우세요.\n    # 힌트: DataLoader의 첫 번째 위치 인자는 순회할 데이터셋 자체입니다.\n    dataloader = DataLoader(\n        %%BLANK_0%%,\n        batch_size=batch_size,\n        shuffle=shuffle,\n        drop_last=drop_last,\n        num_workers=num_workers\n    )\n    # endregion",
+          "answers": [
+            "dataset"
+          ],
+          "explanation": "1. dataset: DataLoader는 Dataset 객체를 받아 batch 단위로 샘플을 공급합니다.",
+          "hint": "DataLoader의 첫 번째 위치 인자는 순회할 데이터셋 자체입니다.",
+          "concept": "DataLoader는 데이터셋 객체를 받아 batch 단위로 샘플을 공급합니다."
+        },
+        {
+          "id": "llm-5",
+          "title": "5. embedding layer 생성 및 token embedding 구하기",
+          "prompt": "## 5. embedding layer 생성 및 token embedding 구하기",
+          "code": "input_ids = torch.tensor([2, 3, 5, 1])\n\nvocab_size = 6\noutput_dim = 3\n\ntorch.manual_seed(123)\n# region [임베딩 레이어 생성]\n# TODO: Embedding 생성자 인자를 채우세요.\nembedding_layer = torch.nn.Embedding(%%BLANK_0%%, %%BLANK_1%%)\n# endregion\n\nprint(embedding_layer.weight)\n\n# region [임베딩 레이어 적용]\n# TODO: 임베딩 레이어 입력 변수를 채우세요.\n# 힌트: Embedding 레이어는 정수 토큰 ID 텐서를 입력으로 받습니다.\ntoken_embeddings = embedding_layer(%%BLANK_2%%)\n# endregion\nprint(token_embeddings)",
+          "answers": [
+            "vocab_size",
+            "output_dim",
+            "input_ids"
+          ],
+          "explanation": "1. vocab_size: Embedding layer는 vocabulary 크기와 embedding 차원을 인자로 받아 token id를 벡터로 매핑합니다.\n2. output_dim: Embedding layer는 vocabulary 크기와 embedding 차원을 인자로 받아 token id를 벡터로 매핑합니다.\n3. input_ids: Embedding layer에 token id tensor를 넣어 각 token의 embedding vector를 얻습니다.",
+          "hint": "Embedding 레이어는 정수 토큰 ID 텐서를 입력으로 받습니다.",
+          "concept": "Embedding layer는 vocabulary 크기와 embedding 차원을 인자로 받아 token id를 벡터로 매핑합니다. Embedding layer에 token id tensor를 넣어 각 token의 embedding vector를 얻습니다."
+        },
+        {
+          "id": "llm-6",
+          "title": "6. casual attention 구현 및 실행",
+          "prompt": "## 6. casual attention 구현 및 실행",
+          "code": "        # 1. 쿼리(Query), 키(Key), 밸류(Value)를 만들기 위한 선형 투영 레이어 정의\n        # TODO: Q/K/V 투영 레이어 타입과 인자를 채우세요.\n        self.W_query = nn.%%BLANK_0%%(%%BLANK_1%%, %%BLANK_2%%, bias=qkv_bias)\n        self.W_key   = nn.%%BLANK_3%%(%%BLANK_4%%, %%BLANK_5%%, bias=qkv_bias)\n        self.W_value = nn.%%BLANK_6%%(%%BLANK_7%%, %%BLANK_8%%, bias=qkv_bias)\n\n    def forward(self, x):\n        b, num_tokens, d_in = x.shape \n\n        # region [Q, K, V 벡터 계산]\n        # TODO: Q, K, V 계산 호출 대상을 채우세요.\n        keys = self.%%BLANK_9%%(%%BLANK_10%%)\n        queries = self.%%BLANK_11%%(%%BLANK_12%%)\n        values = self.%%BLANK_13%%(%%BLANK_14%%)\n        # endregion\n\n        # Query와 Key의 내적(Dot Product)을 통해 각 토큰 간의 관련성을 구합니다.\n        # region [어텐션 스코어(유사도) 계산]\n        # TODO: 어텐션 스코어 행렬곱 피연산자를 채우세요.\n        attn_scores = %%BLANK_15%% @ %%BLANK_16%%.transpose(1, 2) \n        #endregion\n\n        # mask가 1인 위치(미래 시점의 토큰들)를 -무한대(-inf)로 채웁니다.\n        # [:num_tokens, :num_tokens]: 입력 길이가 context_length보다 짧을 때를 대비해 크기를 맞춥니다.\n        # region [인과적 마스킹 (Masking) - 미래 정보 차단]\n        # TODO: 미래 시점의 어텐션 스코어를 가릴 값을 채우세요.\n        attn_scores.masked_fill_(\n            self.mask.bool()[:num_tokens, :num_tokens], \n            %%BLANK_17%%\n        ) \n        # endregion\n\n        # region [어텐션 가중치(Weights) 계산 및 스케일링]\n        # TODO: 어텐션 가중치 함수명을 채우세요.\n        attn_weights = torch.%%BLANK_18%%(\n            attn_scores / keys.shape[-1]**0.5, dim=-1\n        )\n        # endregion\n\n        # 계산된 가중치 중 일부를 무작위로 0으로 만들어 모델이 특정 토큰에만 의존하는 것을 막습니다.\n        # region [드롭아웃 적용]\n        attn_weights = self.dropout(attn_weights)\n        # endregion\n\n        # 어텐션 가중치(확률)를 기반으로 Value(정보)들을 가중 합산합니다.\n        # 결과적으로 \"현재 토큰과 관련이 깊은 과거 토큰들의 정보\"가 진하게 섞인 벡터가 됩니다.\n        # region [문맥 벡터(Context Vector) 생성]\n        # TODO: 컨텍스트 벡터 계산 피연산자를 채우세요.\n        context_vec = attn_weights @ %%BLANK_19%%\n        # endregion\n        \n        return context_vec\n\n# TODO: 어텐션 모듈 호출 대상을 채우세요.\nca = CausalAttention(d_in, d_out, context_length, 0.0)\ncontext_vecs = %%BLANK_20%%(batch)",
+          "answers": [
+            "Linear",
+            "d_in",
+            "d_out",
+            "Linear",
+            "d_in",
+            "d_out",
+            "Linear",
+            "d_in",
+            "d_out",
+            "W_key",
+            "x",
+            "W_query",
+            "x",
+            "W_value",
+            "x",
+            "queries",
+            "keys",
+            "-torch.inf",
+            "softmax",
+            "values",
+            "ca"
+          ],
+          "explanation": "1. Linear: Attention, LoRA, projection layer에서 입력 벡터를 다른 차원으로 선형 변환하는 기본 layer입니다.\n2. d_in: Linear projection의 입력/출력 차원을 지정해 Q/K/V 또는 adapter 차원을 맞춥니다.\n3. d_out: Linear projection의 입력/출력 차원을 지정해 Q/K/V 또는 adapter 차원을 맞춥니다.\n4. Linear: Attention, LoRA, projection layer에서 입력 벡터를 다른 차원으로 선형 변환하는 기본 layer입니다.\n5. d_in: Linear projection의 입력/출력 차원을 지정해 Q/K/V 또는 adapter 차원을 맞춥니다.\n6. d_out: Linear projection의 입력/출력 차원을 지정해 Q/K/V 또는 adapter 차원을 맞춥니다.\n7. Linear: Attention, LoRA, projection layer에서 입력 벡터를 다른 차원으로 선형 변환하는 기본 layer입니다.\n8. d_in: Linear projection의 입력/출력 차원을 지정해 Q/K/V 또는 adapter 차원을 맞춥니다.\n9. d_out: Linear projection의 입력/출력 차원을 지정해 Q/K/V 또는 adapter 차원을 맞춥니다.\n10. W_key: 입력 token representation에서 attention의 key/query/value 벡터를 만드는 projection입니다.\n11. x: 현재 token embedding 또는 hidden state가 projection/attention 계산의 입력으로 사용됩니다.\n12. W_query: 입력 token representation에서 attention의 key/query/value 벡터를 만드는 projection입니다.\n13. x: 현재 token embedding 또는 hidden state가 projection/attention 계산의 입력으로 사용됩니다.\n14. W_value: 입력 token representation에서 attention의 key/query/value 벡터를 만드는 projection입니다.\n15. x: 현재 token embedding 또는 hidden state가 projection/attention 계산의 입력으로 사용됩니다.\n16. queries: Query와 key의 유사도를 계산해 각 token이 어떤 token에 주목할지 attention score를 만듭니다.\n17. keys: Query와 key의 유사도를 계산해 각 token이 어떤 token에 주목할지 attention score를 만듭니다.\n18. -torch.inf: 미래 token을 보지 못하게 causal mask 위치를 음의 무한대로 막습니다.\n19. softmax: attention score를 합이 1인 attention weight로 변환합니다.\n20. values: attention weight로 value 벡터를 가중합해 context vector를 만듭니다.\n21. ca: causal attention 모듈의 출력이 다음 계산에 사용됩니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "Attention, LoRA, projection layer에서 입력 벡터를 다른 차원으로 선형 변환하는 기본 layer입니다. 선형 변환층 projection의 입력/출력 차원을 지정해 Q/K/V 또는 adapter 차원을 맞춥니다."
+        },
+        {
+          "id": "llm-7",
+          "title": "7. GPT Layer norm 및 FeedForward 구현",
+          "prompt": "## 7. GPT Layer norm 및 FeedForward 구현",
+          "code": "class LayerNorm(nn.Module):\n    \"\"\"\n    층 정규화 (Layer Normalization): 학습 안정성을 높임\n    \"\"\"\n    def __init__(self, emb_dim):\n        super().__init__()\n        self.eps = 1e-5\n        self.scale = nn.Parameter(torch.ones(emb_dim)) # 학습 가능한 스케일 파라미터 (Gamma)\n        self.shift = nn.Parameter(torch.zeros(emb_dim)) # 학습 가능한 시프트 파라미터 (Beta)\n\n    def forward(self, x):\n        mean = x.mean(dim=-1, keepdim=True)\n        var = x.var(dim=-1, keepdim=True, unbiased=False)\n        # TODO: LayerNorm 계산식의 통계량 변수를 채우세요.\n        norm_x = (x - %%BLANK_0%%) / torch.sqrt(%%BLANK_1%% + self.eps)\n        # TODO: LayerNorm 학습 파라미터를 채우세요.\n        return self.%%BLANK_2%% * norm_x + self.%%BLANK_3%%\n\nclass FeedForward(nn.Module):\n    \"\"\"\n    피드 포워드 네트워크 (Feed-Forward Network)\n    어텐션이 모은 정보를 각 토큰별로 개별적으로 가공하는 역할\n    보통 임베딩 차원을 4배로 늘렸다가 다시 줄임\n    \"\"\"\n    def __init__(self, cfg):\n        super().__init__()\n        # TODO: FeedForward의 확장 배수와 활성화 함수 클래스를 채우세요.\n        self.layers = nn.Sequential(\n            nn.Linear(cfg[\"emb_dim\"], %%BLANK_4%% * cfg[\"emb_dim\"]),\n            %%BLANK_5%%(),\n            nn.Linear(%%BLANK_6%% * cfg[\"emb_dim\"], cfg[\"emb_dim\"]),\n        )\n\n    def forward(self, x):\n        return self.layers(x)",
+          "answers": [
+            "mean",
+            "var",
+            "scale",
+            "shift",
+            "4",
+            "GELU",
+            "4"
+          ],
+          "explanation": "1. mean: LayerNorm은 feature 평균과 분산으로 각 token representation을 정규화합니다.\n2. var: LayerNorm은 feature 평균과 분산으로 각 token representation을 정규화합니다.\n3. scale: LayerNorm의 학습 가능한 affine parameter로 정규화된 값을 다시 조정합니다.\n4. shift: LayerNorm의 학습 가능한 affine parameter로 정규화된 값을 다시 조정합니다.\n5. 4: 해당 빈칸은 이 문제의 핵심 연산/API를 완성하는 값입니다.\n6. GELU: Transformer FFN에서 자주 쓰이는 비선형 activation입니다.\n7. 4: 해당 빈칸은 이 문제의 핵심 연산/API를 완성하는 값입니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "LayerNorm은 feature 평균과 분산으로 각 token representation을 정규화합니다. LayerNorm의 학습 가능한 affine parameter로 정규화된 값을 다시 조정합니다."
+        },
+        {
+          "id": "llm-8",
+          "title": "8. transformer block 및 GPT forward 구현",
+          "prompt": "## 8. transformer block 및 GPT forward 구현",
+          "code": "##중요 : 아래는 GPT 모델 전체 구조를 정의하는 코드입니다\n\n#####################################\n# Chapter 4: GPT 아키텍처 조립\n#####################################\nclass TransformerBlock(nn.Module):\n    \"\"\"\n    표준 트랜스포머 블록 (Decoder Block)\n    구조: LayerNorm -> Attention -> Add(Residual) -> LayerNorm -> FeedForward -> Add(Residual)\n    \"\"\"\n    def __init__(self, cfg):\n        super().__init__()\n        self.att = MultiHeadAttention(\n            d_in=cfg[\"emb_dim\"],\n            d_out=cfg[\"emb_dim\"],\n            context_length=cfg[\"context_length\"],\n            num_heads=cfg[\"n_heads\"],\n            dropout=cfg[\"drop_rate\"],\n            qkv_bias=cfg[\"qkv_bias\"])\n        self.ff = FeedForward(cfg)\n        self.norm1 = LayerNorm(cfg[\"emb_dim\"])\n        self.norm2 = LayerNorm(cfg[\"emb_dim\"])\n        self.drop_shortcut = nn.Dropout(cfg[\"drop_rate\"])\n\n    def forward(self, x):\n        # region [어텐션 블록 (Residual Connection 적용)]\n        shortcut = x\n        x = self.norm1(x) # Pre-LayerNorm 방식\n        # TODO\n        x = self.%%BLANK_0%%(x)   \n        x = self.drop_shortcut(x)\n        x = x + shortcut  # 원본 입력을 더해줌 (기울기 소실 방지)\n        # endregion\n\n        # region [피드 포워드 블록 (Residual Connection 적용)]\n        shortcut = x\n        x = self.norm2(x)\n        # TODO\n        x = self.%%BLANK_1%%(x)\n        x = self.drop_shortcut(x)\n        x = x + shortcut  # 원본 입력 다시 더함\n        # endregion\n\n        return x\nclass GPTModel(nn.Module):\n    \"\"\"\n    전체 GPT 모델 구조 정의\n    Embedding -> Transformer Blocks -> Final Norm -> Output Head\n    \"\"\"\n    def __init__(self, cfg):\n        super().__init__()\n        # 토큰 임베딩 (단어 -> 벡터)\n        # TODO\n        self.tok_emb = nn.Embedding(cfg[\"%%BLANK_2%%\"], cfg[\"emb_dim\"])\n        # 위치 임베딩 (위치 정보 -> 벡터)\n        # TODO \n        self.pos_emb = nn.Embedding(cfg[\"%%BLANK_3%%\"], cfg[\"emb_dim\"])\n        self.drop_emb = nn.Dropout(cfg[\"drop_rate\"])\n\n        # 트랜스포머 블록 쌓기 (n_layers 만큼)\n        self.trf_blocks = nn.Sequential(\n            *[TransformerBlock(cfg) for _ in range(cfg[\"n_layers\"])])\n\n        # 최종 정규화 및 출력 헤드\n        self.final_norm = LayerNorm(cfg[\"emb_dim\"])\n        # TODO\n        self.out_head = nn.Linear(cfg[\"emb_dim\"], cfg[\"%%BLANK_4%%\"], bias=False)\n\n    def forward(self, in_idx):\n        batch_size, seq_len = in_idx.shape\n        \n        # region [임베딩 생성]\n        tok_embeds = self.tok_emb(in_idx)\n        pos_embeds = self.pos_emb(torch.arange(seq_len, device=in_idx.device))\n        # endregion\n\n        # region [토큰 임베딩과 위치 임베딩 합산]\n        # TODOe\n        x = tok_embeds + %%BLANK_5%%\n        # endregion\n\n        x = self.drop_emb(x)\n        \n        # region [트랜스포머 블록 통과]\n        # TODO\n        x = self.%%BLANK_6%%(x)\n        # endregion\n\n        # region [최종 출력 계산]\n        x = self.final_norm(x)\n        # TODO\n        logits = self.%%BLANK_7%%(x) # 각 단어에 대한 예측 점수 (Logits)\n        # endregion\n        \n        return logits",
+          "answers": [
+            "att",
+            "ff",
+            "vocab_size",
+            "context_length",
+            "vocab_size",
+            "pos_embeds",
+            "trf_blocks",
+            "out_head"
+          ],
+          "explanation": "1. att: Transformer block은 attention sublayer와 feed-forward sublayer를 residual로 연결합니다.\n2. ff: Transformer block은 attention sublayer와 feed-forward sublayer를 residual로 연결합니다.\n3. vocab_size: Embedding layer는 vocabulary 크기와 embedding 차원을 인자로 받아 token id를 벡터로 매핑합니다.\n4. context_length: GPT는 token 위치 정보를 주기 위해 context 길이만큼 positional embedding을 더합니다.\n5. vocab_size: Embedding layer는 vocabulary 크기와 embedding 차원을 인자로 받아 token id를 벡터로 매핑합니다.\n6. pos_embeds: GPT는 token 위치 정보를 주기 위해 context 길이만큼 positional embedding을 더합니다.\n7. trf_blocks: Transformer block stack을 통과한 hidden state를 output head로 vocabulary logits에 매핑합니다.\n8. out_head: Transformer block stack을 통과한 hidden state를 output head로 vocabulary logits에 매핑합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "Transformer block은 attention sublayer와 feed-forward sublayer를 residual로 연결합니다. Embedding layer는 vocabulary 크기와 embedding 차원을 인자로 받아 token id를 벡터로 매핑합니다."
+        },
+        {
+          "id": "llm-9",
+          "title": "9. GPT text 생성 구현",
+          "prompt": "## 9. GPT text 생성 구현",
+          "code": "def generate_text_simple(model, idx, max_new_tokens, context_size):\n    \"\"\"\n    간단한 텍스트 생성 루프\n    현재 문맥을 넣어 다음 토큰을 예측하고, 이를 다시 문맥에 추가하여 반복함\n    \"\"\"\n    # idx: 현재 문맥의 토큰 인덱스들 (Batch, Time)\n    for _ in range(max_new_tokens):\n\n        # 모델이 지원하는 최대 길이(context_size)를 넘지 않도록 자름\n        idx_cond = idx[:, -context_size:]\n\n        # 모델 예측 (기울기 계산 불필요)\n        # TODO\n        with torch.%%BLANK_0%%():\n            logits = model(idx_cond)\n\n        # 마지막 타임스텝의 예측값만 가져옴 (다음 단어 예측이므로)\n        # (batch, n_token, vocab_size) -> (batch, vocab_size)\n        # TODO\n        logits = logits[:, %%BLANK_1%%, :]\n\n        # 가장 확률(로짓값)이 높은 토큰 선택 (Greedy Decoding)\n        # TODO\n        idx_next = torch.%%BLANK_2%%(logits, dim=-1, keepdim=True) \n\n        # 예측된 토큰을 현재 시퀀스 뒤에 이어 붙임\n        # TODO\n        idx = torch.%%BLANK_3%%((idx, idx_next), dim=1) \n\n    return idx",
+          "answers": [
+            "no_grad",
+            "-1",
+            "argmax",
+            "cat"
+          ],
+          "explanation": "1. no_grad: 텍스트 생성/평가에서는 gradient가 필요 없으므로 메모리와 연산을 줄입니다.\n2. -1: 해당 빈칸은 이 문제의 핵심 연산/API를 완성하는 값입니다.\n3. argmax: logit이 가장 큰 token id를 greedy decoding의 다음 token으로 선택합니다.\n4. cat: 새로 생성한 token id를 기존 sequence 뒤에 이어 붙입니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "텍스트 생성/평가에서는 gradient가 필요 없으므로 메모리와 연산을 줄입니다. logit이 가장 큰 token id를 greedy decoding의 다음 token으로 선택합니다."
+        },
+        {
+          "id": "llm-10",
+          "title": "10. batch loss 계산",
+          "prompt": "## 10. batch loss 계산",
+          "code": "### 중요: lOSS를 계산합니다.\ndef calc_loss_batch(input_batch, target_batch, model, device):\n    \"\"\"\n    하나의 배치(Batch)에 대해 모델의 예측값과 실제값 사이의 오차(Loss)를 계산합니다.\n    \"\"\"\n    # 데이터를 GPU(또는 설정된 device)로 이동\n    input_batch, target_batch = input_batch.to(device), target_batch.to(device)\n    \n    # 1. 모델의 순전파(Forward Pass)\n    # logits shape: (batch_size, sequence_length, vocab_size)\n    logits = model(input_batch)\n    \n    # 2. 손실 계산 (CrossEntropyLoss)\n    # PyTorch의 CrossEntropyLoss는 입력을 (N, C) 형태로 받기를 원합니다.\n    #   - N: 전체 샘플 수 (여기서는 Batch_size * Sequence_length)\n    #   - C: 클래스 수 (여기서는 Vocab_size)\n    \n    # region [손실 계산 (CrossEntropyLoss)]\n    # TODO: 손실 함수명과 logits/target 평탄화 메서드를 채우세요.\n    loss = torch.nn.functional.%%BLANK_0%%(\n        logits.%%BLANK_1%%(0, 1), \n        target_batch.%%BLANK_2%%()\n    )\n    # endregion\n    return loss",
+          "answers": [
+            "cross_entropy",
+            "flatten",
+            "flatten"
+          ],
+          "explanation": "1. cross_entropy: language modeling/classification에서 logits와 정답 label을 비교해 loss를 계산합니다.\n2. flatten: batch와 sequence 차원을 펴서 cross entropy가 요구하는 형태로 맞춥니다.\n3. flatten: batch와 sequence 차원을 펴서 cross entropy가 요구하는 형태로 맞춥니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "language modeling/classification에서 logits와 정답 label을 비교해 loss를 계산합니다. batch와 sequence 차원을 펴서 cross entropy가 요구하는 형태로 맞춥니다."
+        },
+        {
+          "id": "llm-11",
+          "title": "11. model 학습",
+          "prompt": "## 11. model 학습",
+          "code": "    # Epoch: 전체 데이터셋을 한 번 훑는 단위\n    for epoch in range(num_epochs):\n        # TODO: 모델 모드 전환 메서드를 채우세요.\n        model.%%BLANK_0%%()\n        # endregion\n        \n        for input_batch, target_batch in train_loader:\n            # region [기울기 초기화]\n            # TODO: 기울기 초기화 메서드를 채우세요.\n            optimizer.%%BLANK_1%%()\n            # endregion\n            #              \n            # region [손실 계산]\n            # TODO: 배치 손실 계산 함수명을 채우세요.\n            # 힌트: input_batch, target_batch, model, device를 인자로 받는 헬퍼를 호출하면 됩니다.\n            loss = %%BLANK_2%%(input_batch, target_batch, model, device)\n            # endregion\n\n            # region [역전파 수행]\n            # TODO: 역전파 메서드를 채우세요.\n            loss.%%BLANK_3%%() \n            # endregion\n\n            # region [가중치 업데이트]\n            # TODO: 파라미터 업데이트 메서드를 채우세요.\n            optimizer.%%BLANK_4%%() \n            # endregion",
+          "answers": [
+            "train",
+            "zero_grad",
+            "calc_loss_batch",
+            "backward",
+            "step"
+          ],
+          "explanation": "1. train: Dropout 등 학습 모드가 필요한 layer를 train mode로 전환합니다.\n2. zero_grad: 이전 step의 gradient가 누적되지 않도록 초기화합니다.\n3. calc_loss_batch: 현재 batch의 input/target으로 loss를 계산하는 helper 함수입니다.\n4. backward: loss 기준으로 모델 parameter의 gradient를 계산합니다.\n5. step: optimizer가 gradient를 사용해 parameter를 갱신합니다.",
+          "hint": "input_batch, target_batch, model, device를 인자로 받는 헬퍼를 호출하면 됩니다.",
+          "concept": "Dropout 등 학습 모드가 필요한 layer를 학습 모드 mode로 전환합니다. 이전 파라미터 갱신의 gradient가 누적되지 않도록 초기화합니다."
+        },
+        {
+          "id": "llm-12",
+          "title": "12. token 생성",
+          "prompt": "## 12. token 생성",
+          "code": "### 중요: 결과를 생성합니다.\ndef generate(model, idx, max_new_tokens, context_size, eos_id=None):\n    \"\"\"\n    고급 텍스트 생성 함수입니다. (Top-k 샘플링 & Temperature Scaling 포함)\n    \n    Args:\n        idx: 현재 문맥 (Shape: Batch, Time)\n        temperature: 0이면 결정적(Greedy), 높을수록 창의적/랜덤\n        top_k: 확률 상위 k개만 후보로 남김 (이상한 단어 생성 방지)\n    \"\"\"\n\n    # 지정된 토큰 수만큼 반복 생성\n    for _ in range(max_new_tokens):\n        \n        # 1. 문맥 자르기 (Context Cropping)\n        # 모델이 처리할 수 있는 최대 길이(context_size)를 넘지 않도록 뒤쪽만 남김\n        idx_cond = idx[:, -context_size:]\n        \n        # 2. 모델 예측\n        # region [모델 예측]\n        with torch.no_grad():\n            logits = model(idx_cond)\n        # endregion\n\n        # 3. 다음 단어 예측을 위해 '마지막 시점'의 로짓만 추출\n        # logits shape: (batch, seq_len, vocab_size) -> (batch, vocab_size)\n        # region [마지막 시점 로짓 추출]\n        # TODO: 마지막 시점 선택 인덱스를 채우세요.\n        # 힌트: 다음 토큰 생성은 마지막 위치 logits만 사용합니다.\n        logits = logits[:, %%BLANK_0%%, :]\n        # endregion\n\n        # 가장 높은 확률을 가진 토큰 선택 (Greedy Decoding)\n        # region [다음 토큰 선택 (Greedy Decoding)]\n        # TODO: 다음 토큰 선택 함수명을 채우세요.\n        idx_next = torch.%%BLANK_1%%(logits, dim=-1, keepdim=True)\n        # endregion\n\n        # 4. 종료 조건 확인 (EOS 토큰이 나오면 중단)\n        if idx_next == eos_id:\n            break\n\n        # 5. 생성된 토큰 이어붙이기\n        # region [생성된 토큰 이어붙이기]\n        # TODO: concat 대상 변수를 채우세요.\n        idx = torch.cat((idx, %%BLANK_2%%), dim=1)\n        # endregion\n        \n    return idx",
+          "answers": [
+            "-1",
+            "argmax",
+            "idx_next"
+          ],
+          "explanation": "1. -1: 해당 빈칸은 이 문제의 핵심 연산/API를 완성하는 값입니다.\n2. argmax: logit이 가장 큰 token id를 greedy decoding의 다음 token으로 선택합니다.\n3. idx_next: 생성된 다음 token id를 보관해 sequence에 이어 붙입니다.",
+          "hint": "다음 토큰 생성은 마지막 위치 logits만 사용합니다.",
+          "concept": "logit이 가장 큰 token id를 greedy decoding의 다음 token으로 선택합니다. 생성된 다음 token id를 보관해 sequence에 이어 붙입니다."
+        },
+        {
+          "id": "llm-13",
+          "title": "13. token_id 및 text간 변환",
+          "prompt": "## 13. token_id 및 text간 변환",
+          "code": "def text_to_token_ids(text, tokenizer):\n    \"\"\"\n    사람이 읽는 텍스트 문자열을 모델이 이해하는 토큰 ID 텐서로 변환합니다.\n    \"\"\"\n    encoded = tokenizer.encode(text)\n    \n    # 모델은 입력으로 (Batch_Size, Sequence_Length)의 2차원 텐서를 요구합니다.\n    # 하지만 여기서는 문장 1개이므로 Batch_Size가 없습니다.\n    # 예: [12, 34, 56] -> [[12, 34, 56]] (Shape: [1, seq_len])\n    # TODO: 배치 차원 추가 메서드를 채우세요.\n    encoded_tensor = torch.tensor(encoded).%%BLANK_0%%(0) \n    return encoded_tensor\n\n\ndef token_ids_to_text(token_ids, tokenizer):\n    \"\"\"\n    모델이 뱉어낸 토큰 ID 텐서를 사람이 읽을 수 있는 텍스트로 변환합니다.\n    \"\"\"\n    # 디코딩을 위해 불필요한 배치 차원을 제거합니다.\n    # 예: [[12, 34, 56]] -> [12, 34, 56]\n    # TODO: 배치 차원 제거 메서드를 채우세요.\n    flat = token_ids.%%BLANK_1%%(0) \n    return tokenizer.decode(flat.tolist())",
+          "answers": [
+            "unsqueeze",
+            "squeeze"
+          ],
+          "explanation": "1. unsqueeze: 단일 샘플에 batch 차원을 추가해 모델 입력 형태로 맞춥니다.\n2. squeeze: 불필요한 batch 차원을 제거해 token id/text 변환에 맞는 형태로 되돌립니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "단일 샘플에 batch 차원을 추가해 모델 입력 형태로 맞춥니다. 불필요한 batch 차원을 제거해 token id/text 변환에 맞는 형태로 되돌립니다."
+        },
+        {
+          "id": "llm-14",
+          "title": "14. 모델 옵티마이저 설정",
+          "prompt": "## 14. 모델 옵티마이저 설정",
+          "code": "    ##############################\n    # 2. 모델 및 옵티마이저 초기화\n    ##############################\n    model = GPTModel(gpt_config)\n    model.to(device) # 모델을 GPU 메모리로 올림\n    \n    # AdamW: 가중치 감쇠(Weight Decay)가 적용된 Adam 옵티마이저\n    # Weight Decay는 모델이 너무 복잡해지지 않도록 규제(Regularization)하는 역할\n    # TODO: AdamW에 넘길 파라미터 이터레이터와 학습률 키워드를 채우세요.\n    optimizer = torch.optim.AdamW(\n        model.%%BLANK_0%%(), %%BLANK_1%%=settings[\"learning_rate\"], weight_decay=settings[\"weight_decay\"]\n    )",
+          "answers": [
+            "parameters",
+            "lr"
+          ],
+          "explanation": "1. parameters: optimizer가 갱신할 모델 parameter iterator를 넘깁니다.\n2. lr: learning rate는 optimizer의 parameter update 크기를 조절합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "optimizer가 갱신할 모델 parameter iterator를 넘깁니다. learning rate는 optimizer의 parameter update 크기를 조절합니다."
+        },
+        {
+          "id": "llm-15",
+          "title": "15. 학습 데이터셋 준비",
+          "prompt": "## 15. 학습 데이터셋 준비",
+          "code": "class SpamDataset(Dataset):\n    \"\"\"\n    PyTorch Dataset 클래스 정의.\n    텍스트를 토큰화하고, 패딩(Padding) 처리를 수행합니다.\n    \"\"\"\n    def __init__(self, csv_file, tokenizer, max_length=None, pad_token_id=50256):\n        self.data = pd.read_csv(csv_file)\n\n        # 1. 텍스트 데이터를 토큰 ID 리스트로 변환 (Tokenization)\n        self.encoded_texts = [\n            tokenizer.encode(text) for text in self.data[\"Text\"]\n        ]\n\n        # 2. 최대 길이(max_length) 설정\n        if max_length is None:\n            self.max_length = self._longest_encoded_length()\n        else:\n            self.max_length = max_length\n            # max_length보다 긴 문장은 잘라냄 (Truncation)\n            # TODO: 시퀀스를 최대 길이로 잘라낼 끝 인덱스를 채우세요.\n            self.encoded_texts = [\n                encoded_text[:%%BLANK_0%%]\n                for encoded_text in self.encoded_texts\n            ]\n\n        # 3. 패딩(Padding): 모든 시퀀스 길이를 max_length로 맞춤\n        # GPT-2의 <|endoftext|> 토큰 ID인 50256을 패딩 값으로 사용\n        # TODO: 패딩에 사용할 토큰 ID를 채우세요.\n        self.encoded_texts = [\n            encoded_text + [%%BLANK_1%%] * (self.max_length - len(encoded_text))\n            for encoded_text in self.encoded_texts\n        ]\n\n    def __getitem__(self, index):\n        encoded = self.encoded_texts[index]\n        # TODO: 레이블을 가져올 DataFrame 컬럼명을 채우세요.\n        label = self.data.iloc[index][\"%%BLANK_2%%\"]\n        # 텐서 형태로 반환 (입력 데이터, 정답 라벨)\n        return (\n            torch.tensor(encoded, dtype=torch.long),\n            torch.tensor(label, dtype=torch.long)\n        )",
+          "answers": [
+            "self.max_length",
+            "pad_token_id",
+            "Label"
+          ],
+          "explanation": "1. self.max_length: dataset에서 각 샘플의 최대 sequence 길이를 저장해 padding/truncation 기준으로 사용합니다.\n2. pad_token_id: 길이가 다른 sequence를 같은 길이 batch로 만들 때 padding token id를 사용합니다.\n3. Label: 분류 학습에서 정답 class label을 dataset item에 포함합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "dataset에서 각 샘플의 최대 sequence 길이를 저장해 padding/truncation 기준으로 사용합니다. 길이가 다른 sequence를 같은 길이 batch로 만들 때 padding token id를 사용합니다."
+        },
+        {
+          "id": "llm-16",
+          "title": "16. batch loss 계산 (분류)",
+          "prompt": "## 16. batch loss 계산 (분류)",
+          "code": "def calc_loss_batch(input_batch, target_batch, model, device):\n    \"\"\"\n    단일 배치에 대한 손실(Loss) 계산\n    \"\"\"\n    input_batch, target_batch = input_batch.to(device), target_batch.to(device)\n    # TODO: 분류에 사용할 시퀀스 내 위치 인덱스를 채우세요.\n    # 힌트: GPT는 시퀀스의 마지막 토큰 출력만 분류 예측에 사용합니다.\n    logits = model(input_batch)[:, %%BLANK_0%%, :]  \n    # Cross Entropy Loss 계산\n    loss = torch.nn.functional.cross_entropy(logits, target_batch)\n    return loss",
+          "answers": [
+            "-1"
+          ],
+          "explanation": "1. -1: 해당 빈칸은 이 문제의 핵심 연산/API를 완성하는 값입니다.",
+          "hint": "GPT는 시퀀스의 마지막 토큰 출력만 분류 예측에 사용합니다.",
+          "concept": "16. batch loss 계산 (분류)에 관련된 코드 단계의 목적과 데이터 흐름을 이해하는 문항입니다."
+        },
+        {
+          "id": "llm-17",
+          "title": "17. 모델 finetuning 설정",
+          "prompt": "## 17. 모델 finetuning 설정",
+          "code": "########################################\n# 4단계: 모델 수정 및 미세 조정 설정 (Fine-tuning Setup)\n########################################\n\n# 1. 모든 파라미터를 고정(Freeze)하여 학습되지 않게 설정\n# TODO: 파라미터 동결을 위한 값을 채우세요.\nfor param in model.parameters():\n    param.requires_grad = %%BLANK_0%%\n\ntorch.manual_seed(123)\n\n# 2. 출력층(Head) 교체: 기존 50257개 단어 예측 -> 2개 클래스(스팸/햄) 예측\nnum_classes = 2\n# region [출력층(Head) 교체]\n# TODO: 출력층의 클래스 수를 채우세요.\nmodel.out_head = torch.nn.Linear(in_features=BASE_CONFIG[\"emb_dim\"], out_features=%%BLANK_1%%)\n# endregion\n\nmodel.to(device)\n\n# 3. 추가적으로 마지막 트랜스포머 블록과 정규화 층을 학습 가능하도록 잠금 해제 (Unfreeze)\n# -> 이렇게 하면 출력층과 모델의 마지막 부분만 데이터에 맞게 조정됨 (효율적 학습)\n# region [마지막 트랜스포머 블록과 정규화 층 잠금 해제]\n# TODO: 학습할 마지막 블록 인덱스와 학습 허용 값을 채우세요.\nfor param in model.trf_blocks[%%BLANK_2%%].parameters():\n    param.requires_grad = %%BLANK_3%%\n\n# TODO: 정규화 층 학습 허용 값을 채우세요.\nfor param in model.final_norm.parameters():\n    param.requires_grad = %%BLANK_4%%\n# endregion",
+          "answers": [
+            "False",
+            "num_classes",
+            "-1",
+            "True",
+            "True"
+          ],
+          "explanation": "1. False: 해당 설정에서는 자동 gradient/기존 parameter 학습 등을 끄기 위한 boolean 값입니다.\n2. num_classes: 분류 head 출력 차원은 예측해야 할 class 개수와 같아야 합니다.\n3. -1: 해당 빈칸은 이 문제의 핵심 연산/API를 완성하는 값입니다.\n4. True: 필요한 parameter만 학습하거나 특정 옵션을 활성화하기 위한 boolean 값입니다.\n5. True: 필요한 parameter만 학습하거나 특정 옵션을 활성화하기 위한 boolean 값입니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "해당 설정에서는 자동 gradient/기존 parameter 학습 등을 끄기 위한 boolean 값입니다. 분류 head 출력 차원은 예측해야 할 class 개수와 같아야 합니다."
+        },
+        {
+          "id": "llm-18",
+          "title": "18. lora 구현",
+          "prompt": "## 18. lora 구현",
+          "code": "# -----------------------------------------------------------------------------\n# -----------------------------------------------------------------------------\nclass LoRALayer(nn.Module):\n    def __init__(self, in_dim, out_dim, rank, alpha):\n        \"\"\"\n        LoRA(Low-Rank Adaptation) 레이어 초기화\n        \"\"\"\n        super().__init__()\n        self.A = nn.Parameter(torch.empty(in_dim, %%BLANK_0%%))\n        nn.init.kaiming_uniform_(self.A, a=math.sqrt(5))\n        \n        self.B = nn.Parameter(torch.zeros(%%BLANK_1%%, out_dim))\n        \n        self.alpha = alpha\n        self.rank = rank\n\n    def forward(self, x):\n        x = (self.%%BLANK_2%% / self.rank) * (x @ self.%%BLANK_3%% @ self.%%BLANK_4%%)\n        # endregion\n        return x\n\nclass LinearWithLoRA(nn.Module):\n    \"\"\"\n    기존의 Linear 레이어를 감싸서 LoRA 어댑터를 추가한 클래스\n    \"\"\"\n    def __init__(self, linear, rank, alpha):\n        super().__init__()\n        self.linear = linear\n        self.lora = LoRALayer(\n            linear.in_features, linear.out_features, rank, alpha\n        )\n\n    def forward(self, x):\n        return self.linear(x) + self.%%BLANK_5%%(x)\n        # endregion\n        \ndef replace_linear_with_lora(model, rank, alpha):\n    \"\"\"\n    모델 내의 모든 Linear 레이어를 찾아 LoRA가 적용된 레이어로 교체\n    \"\"\"\n    for name, module in model.named_children():\n        if isinstance(module, torch.nn.%%BLANK_6%%):\n            setattr(model, name, LinearWithLoRA(module, rank, alpha))\n        else:\n            # 재귀 호출\n            replace_linear_with_lora(module, rank, alpha)",
+          "answers": [
+            "rank",
+            "rank",
+            "alpha",
+            "A",
+            "B",
+            "lora",
+            "Linear"
+          ],
+          "explanation": "1. rank: LoRA의 저랭크 차원과 scaling factor를 정해 adapter 용량과 영향력을 조절합니다.\n2. rank: LoRA의 저랭크 차원과 scaling factor를 정해 adapter 용량과 영향력을 조절합니다.\n3. alpha: LoRA의 저랭크 차원과 scaling factor를 정해 adapter 용량과 영향력을 조절합니다.\n4. A: LoRA는 원래 weight update를 두 저랭크 행렬 A와 B의 곱으로 근사합니다.\n5. B: LoRA는 원래 weight update를 두 저랭크 행렬 A와 B의 곱으로 근사합니다.\n6. lora: 기존 Linear layer에 더해지는 LoRA adapter branch를 의미합니다.\n7. Linear: Attention, LoRA, projection layer에서 입력 벡터를 다른 차원으로 선형 변환하는 기본 layer입니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "이 문항은 추가 학습 파라미터를 효율적으로 사용하는 기법의 구성과 데이터 흐름을 이해하는 문제입니다."
+        },
+        {
+          "id": "llm-19",
+          "title": "19. lora layer 적용",
+          "prompt": "## 19. lora layer 적용",
+          "code": "    # --- LoRA 적용 ---\n    print(\"LoRA 레이어 적용 및 파라미터 동결 중...\")\n    # 1. 모든 파라미터 동결\n    # TODO: 파라미터 학습 여부 값을 채우세요.\n    for param in model.parameters():\n        param.requires_grad = %%BLANK_0%%\n    \n    # 2. Linear 레이어를 LoRA로 교체 (LoRA 파라미터는 새로 생성되므로 requires_grad=True 상태)\n    # TODO: LoRA 주입 헬퍼 함수명을 채우세요.\n    # 힌트: 모델의 Linear 레이어를 LoRA 버전으로 교체하는 함수를 호출합니다.\n    %%BLANK_1%%(model, rank=LORA_RANK, alpha=LORA_ALPHA)",
+          "answers": [
+            "False",
+            "replace_linear_with_lora"
+          ],
+          "explanation": "1. False: 해당 설정에서는 자동 gradient/기존 parameter 학습 등을 끄기 위한 boolean 값입니다.\n2. replace_linear_with_lora: 기존 Linear module을 LoRA가 포함된 module로 재귀적으로 교체합니다.",
+          "hint": "모델의 Linear 레이어를 LoRA 버전으로 교체하는 함수를 호출합니다.",
+          "concept": "해당 설정에서는 자동 gradient/기존 parameter 학습 등을 끄기 위한 boolean 값입니다. 기존 Linear module을 LoRA가 포함된 module로 재귀적으로 교체합니다."
+        },
+        {
+          "id": "llm-20",
+          "title": "20. Instruction dataset 처리",
+          "prompt": "## 20. Instruction dataset 처리",
+          "code": "def custom_collate_fn(\n    batch,\n    pad_token_id=50256,\n    ignore_index=-100,\n    allowed_max_length=None,\n    device=\"cpu\"\n):\n    \"\"\"\n    데이터 로더에서 배치를 만들 때 사용하는 커스텀 함수.\n    가변 길이의 시퀀스를 배치의 최대 길이에 맞춰 패딩(padding)하고, \n    정답(target) 데이터에서 패딩 부분은 손실(loss) 계산에서 제외하도록 처리합니다.\n    \"\"\"\n    batch_max_length = max(len(item)+1 for item in batch)\n\n    # 입력(inputs)과 정답(targets) 리스트 준비\n    inputs_lst, targets_lst = [], []\n\n    for item in batch:\n        new_item = item.copy()\n        # 문장 끝 토큰 <|endoftext|> 추가\n        # TODO: 시퀀스 끝에 추가할 토큰 값을 채우세요.\n        new_item += [%%BLANK_0%%]\n        \n        # 가장 긴 길이에 맞춰 패딩 추가\n        # TODO: 패딩 토큰 값을 채우세요.\n        padded = new_item + [%%BLANK_1%%] * (batch_max_length - len(new_item))\n        \n        # TODO: 입력 슬라이싱 끝 인덱스를 채우세요.\n        # 힌트: 다음 토큰 예측 입력은 마지막 토큰을 제외한 구간입니다.\n        inputs = torch.tensor(padded[:%%BLANK_2%%]) \n        targets = torch.tensor(padded[%%BLANK_3%%:]) \n\n        # 중요: 패딩 부분 마스킹 처리\n        mask = targets == pad_token_id\n        indices = torch.nonzero(mask).squeeze()\n        \n        # region [패딩 마스킹 처리]\n        # TODO: 패딩 무시 시작 인덱스를 채우세요.\n        # 힌트: 첫 번째 패딩은 유지하고 그 뒤의 패딩부터 ignore_index로 설정합니다.\n        if indices.numel() > 1:\n            targets[indices[%%BLANK_4%%:]] = ignore_index\n        # endregion\n        \n        # 선택적으로 최대 시퀀스 길이 제한 (메모리 관리 등 목적)\n        if allowed_max_length is not None:\n            inputs = inputs[:allowed_max_length]\n            targets = targets[:allowed_max_length]\n\n        inputs_lst.append(inputs)\n        targets_lst.append(targets)\n\n    # 텐서로 변환 및 디바이스(GPU/CPU)로 이동\n    inputs_tensor = torch.stack(inputs_lst).to(device)\n    targets_tensor = torch.stack(targets_lst).to(device)\n\n    return inputs_tensor, targets_tensor",
+          "answers": [
+            "pad_token_id",
+            "pad_token_id",
+            "-1",
+            "1",
+            "1"
+          ],
+          "explanation": "1. pad_token_id: 길이가 다른 sequence를 같은 길이 batch로 만들 때 padding token id를 사용합니다.\n2. pad_token_id: 길이가 다른 sequence를 같은 길이 batch로 만들 때 padding token id를 사용합니다.\n3. -1: 해당 빈칸은 이 문제의 핵심 연산/API를 완성하는 값입니다.\n4. 1: 해당 빈칸은 이 문제의 핵심 연산/API를 완성하는 값입니다.\n5. 1: 해당 빈칸은 이 문제의 핵심 연산/API를 완성하는 값입니다.",
+          "hint": "다음 토큰 예측 입력은 마지막 토큰을 제외한 구간입니다.\n첫 번째 패딩은 유지하고 그 뒤의 패딩부터 ignore_index로 설정합니다.",
+          "concept": "길이가 다른 sequence를 같은 길이 batch로 만들 때 padding token id를 사용합니다."
+        },
+        {
+          "id": "llm-21",
+          "title": "21. preference dataset 구성",
+          "prompt": "## 21. preference dataset 구성",
+          "code": "class PreferenceDataset(Dataset):\n    def __init__(self, data, tokenizer):\n        self.data = data\n        self.encoded_texts = []\n        \n        # 데이터를 미리 토큰화(Tokenization)하여 저장합니다.\n        for entry in data:\n            prompt = format_input(entry)\n            rejected_response = entry[\"rejected\"] # 👎 덜 선호되는 답변\n            chosen_response = entry[\"chosen\"]     # 👍 더 선호되는 답변\n\n            # 프롬프트 부분만 따로 인코딩 (나중에 마스킹하기 위해 필요)\n            prompt_tokens = tokenizer.encode(prompt)\n            \n            # 프롬프트 + 답변 형태로 전체 문장을 인코딩\n            # TODO: 마스킹된 기호를 실제 변수명과 함수명으로 바꾸세요.\n            # 힌트: 동일 블록에서 이미 사용한 변수명과 텐서 shape를 기준으로 맞추세요.\n            # 예시: 주변 코드에서 정의된 변수명을 그대로 재사용하여 식을 완성합니다.\n            chosen_full_tokens = tokenizer.encode(f\"{prompt}\\n\\n### Response:\\n{%%BLANK_0%%}\")\n            rejected_full_tokens = tokenizer.encode(f\"{prompt}\\n\\n### Response:\\n{%%BLANK_1%%}\")\n\n            self.encoded_texts.append({\n                \"prompt\": prompt_tokens,\n                \"chosen\": chosen_full_tokens,\n                \"rejected\": rejected_full_tokens,\n            })",
+          "answers": [
+            "chosen_response",
+            "rejected_response"
+          ],
+          "explanation": "1. chosen_response: Preference dataset은 선호 답변과 비선호 답변을 쌍으로 구성해야 DPO를 학습할 수 있습니다.\n2. rejected_response: Preference dataset은 선호 답변과 비선호 답변을 쌍으로 구성해야 DPO를 학습할 수 있습니다.",
+          "hint": "동일 블록에서 이미 사용한 변수명과 텐서 shape를 기준으로 맞추세요.",
+          "concept": "Preference dataset은 선호 답변과 비선호 답변을 쌍으로 구성해야 DPO를 학습할 수 있습니다."
+        },
+        {
+          "id": "llm-22",
+          "title": "22. logprobs 계산",
+          "prompt": "## 22. logprobs 계산",
+          "code": "def compute_logprobs(logits, labels, selection_mask=None):\n    \"\"\"\n    모델의 출력(logits)과 정답(labels)을 받아 해당 정답 토큰의 로그 확률을 계산합니다.\n    \"\"\"\n    # Auto-regressive 모델 특성상, 입력 [A, B, C]에 대해 예측은 [B, C, D]가 되므로 시프트(Shift)합니다.\n    # TODO: 자동회귀 시프트 인덱스를 채우세요.\n    labels = labels[:, %%BLANK_0%%:].clone()\n    logits = logits[:, :%%BLANK_1%%, :]\n    \n    log_probs = F.log_softmax(logits, dim=-1)\n    \n    # 실제 정답 레이블에 해당하는 확률값만 추출 (gather 사용)\n    # TODO: gather의 input 텐서를 채우세요.\n    selected_log_probs = torch.gather(\n        input=%%BLANK_2%%,\n        dim=-1,\n        index=labels.unsqueeze(-1)\n    ).squeeze(-1)\n\n    if selection_mask is not None:\n        # 마스크도 시프트하여 적용 (패딩이나 프롬프트 영역 무시)\n        mask = selection_mask[:, 1:].clone()\n        selected_log_probs = selected_log_probs * mask\n        \n        # 유효한 토큰들의 로그 확률 평균 계산\n        avg_log_prob = selected_log_probs.sum(-1) / mask.sum(-1)\n        return avg_log_prob\n    else:\n        return selected_log_probs.mean(-1)",
+          "answers": [
+            "1",
+            "-1",
+            "log_probs"
+          ],
+          "explanation": "1. 1: 해당 빈칸은 이 문제의 핵심 연산/API를 완성하는 값입니다.\n2. -1: 해당 빈칸은 이 문제의 핵심 연산/API를 완성하는 값입니다.\n3. log_probs: 정답 token 위치의 log probability를 모아 sequence likelihood 계산에 사용합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "정답 token 위치의 log probability를 모아 sequence likelihood 계산에 사용합니다."
+        },
+        {
+          "id": "llm-23",
+          "title": "23. dpo loss 계산",
+          "prompt": "## 23. dpo loss 계산",
+          "code": "def compute_dpo_loss(model_chosen_logprobs, model_rejected_logprobs, \n                     reference_chosen_logprobs, reference_rejected_logprobs, beta=0.1):\n    \"\"\"\n    DPO 손실 함수 계산:\n    Policy 모델이 Reference 모델보다 'chosen' 답변을 더 선호하고, 'rejected' 답변을 덜 선호하도록 유도합니다.\n    \n    beta: Reference 모델에서 얼마나 벗어날지 제어하는 하이퍼파라미터 (보통 0.1~0.5)\n    \"\"\"\n    # 모델의 (Chosen - Rejected) 로그 확률 차이\n    # TODO: 정책 모델 chosen 로그확률 변수를 채우세요.\n    # 힌트: chosen - rejected 순서로 빼야 preference 방향이 맞습니다.\n    model_logratios = %%BLANK_0%% - model_rejected_logprobs\n    # 기준 모델의 (Chosen - Rejected) 로그 확률 차이\n    # TODO: 레퍼런스 모델 chosen 로그확률 변수를 채우세요.\n    # 힌트: reference도 chosen - rejected 순서를 동일하게 유지합니다.\n    reference_logratios = %%BLANK_1%% - reference_rejected_logprobs\n    \n    # 두 비율의 차이 (Policy가 Reference보다 얼마나 더 잘 구분했는가)\n    # TODO: DPO logits 차감 대상을 채우세요.\n    # 힌트: policy 비율에서 reference 비율을 빼는 형태입니다.\n    logits = model_logratios - %%BLANK_2%%\n    \n    # Sigmoid 후 음수 로그 (Cross Entropy와 유사) -> 이 값을 최소화하면 선호도 차이가 극대화됨\n    # TODO: DPO 손실 함수명을 채우세요.\n    losses = -F.%%BLANK_3%%(beta * logits)\n    \n    # 학습 추적용 보상(Reward) 계산 (실제 학습엔 안 쓰이고 로깅용)\n    chosen_rewards = (model_chosen_logprobs - reference_chosen_logprobs).detach()\n    rejected_rewards = (model_rejected_logprobs - reference_rejected_logprobs).detach()\n    \n    return losses.mean(), chosen_rewards.mean(), rejected_rewards.mean()",
+          "answers": [
+            "model_chosen_logprobs",
+            "reference_chosen_logprobs",
+            "reference_logratios",
+            "logsigmoid"
+          ],
+          "explanation": "1. model_chosen_logprobs: DPO는 policy 모델과 reference 모델이 chosen 답변에 부여한 logprob 차이를 비교합니다.\n2. reference_chosen_logprobs: DPO는 policy 모델과 reference 모델이 chosen 답변에 부여한 logprob 차이를 비교합니다.\n3. reference_logratios: reference 모델의 chosen/rejected 선호 차이를 기준점으로 사용합니다.\n4. logsigmoid: DPO objective는 선호 logit 차이에 logsigmoid를 적용해 chosen을 더 선호하도록 학습합니다.",
+          "hint": "chosen - rejected 순서로 빼야 preference 방향이 맞습니다.\nreference도 chosen - rejected 순서를 동일하게 유지합니다.\npolicy 비율에서 reference 비율을 빼는 형태입니다.",
+          "concept": "DPO는 policy 모델과 reference 모델이 chosen 답변에 부여한 logprob 차이를 비교합니다. reference 모델의 chosen/rejected 선호 차이를 기준점으로 사용합니다."
+        }
+      ]
+    },
+    {
+      "id": "vision",
+      "name": "Vision",
+      "source": "Vision_문제집_코드빈칸.ipynb",
+      "questions": [
+        {
+          "id": "vision-1",
+          "title": "1) Dataset: CIFAR-10 로드 + 입력 크기 확인",
+          "prompt": "## 01_ResNet18_CIFAR10.ipynb\n\n### 문제 1. 1) Dataset: CIFAR-10 로드 + 입력 크기 확인\n- 원본 파일/셀: 01_ResNet18_CIFAR10.ipynb / code cell index 5\n- 목적: 목적:** 학습/평가에 사용할 데이터셋을 준비합니다.\n- 관찰 포인트:\n  - 관찰 포인트\n  - CNN 입력은 (C,H,W) 텐서이며, CIFAR-10은 32×32 입니다.\n  - augmentation(RandomCrop/Flip)을 적용합니다.\n  - CIFAR-10 데이터셋 구성\n- 출제 포인트:\n  - 학습/평가 의도에 맞는 데이터 구성과 이미지 변형\n- 빈칸 기준:\n  - transform 순차 구성\n  - random crop augmentation\n  - horizontal flip augmentation\n  - tensor 변환\n  - 채널 정규화\n  - transform 순차 구성\n  - tensor 변환\n  - 채널 정규화",
+          "code": "# CIFAR-10에서 널리 쓰는 normalize 값\nCIFAR10_MEAN = (0.4914, 0.4822, 0.4465)  # 채널별 평균(R,G,B)\nCIFAR10_STD  = (0.2023, 0.1994, 0.2010)  # 채널별 표준편차(R,G,B)\n\ntrain_tfms = %%BLANK_0%%([  # train transform(augmentation 포함)\n    %%BLANK_1%%,  # 32x32를 padding 후 random crop\n    %%BLANK_2%%,  # 좌우 반전\n    %%BLANK_3%%,  # PIL -> torch tensor (C,H,W), 0~1\n    %%BLANK_4%%,  # 정규화, -2.5~2.5\n])\n\ntest_tfms = %%BLANK_5%%([  # test transform(augmentation 없음)\n    %%BLANK_6%%,  # 텐서 변환\n    %%BLANK_7%%,  # 정규화\n])\n\ndata_root = './data'  # 데이터 저장 경로\ntrain_set = torchvision.datasets.CIFAR10(root=data_root, train=True, download=True, transform=train_tfms)  # train set\ntest_set  = torchvision.datasets.CIFAR10(root=data_root, train=False, download=True, transform=test_tfms)  # test set\n\nclass_names = train_set.classes  # 클래스 이름 목록\nnum_classes = len(class_names)  # 클래스 개수(10)\nprint('classes:', class_names)  # 클래스 출력\n\n# 이미지 사이즈 출력\nx0, y0 = train_set[0]  # 한 샘플 로드(이미 transform 적용된 텐서)\nprint('Sample image tensor shape (C,H,W):', tuple(x0.shape))  # (3,32,32)\n\nbatch_size = 256  # 배치 크기\nnum_workers = min(8, os.cpu_count() or 2)  # dataloader worker 수(환경에 맞게)\n\ntrain_loader = DataLoader(train_set, batch_size=batch_size, shuffle=True, num_workers=num_workers, pin_memory=True)  # train loader\ntest_loader  = DataLoader(test_set, batch_size=batch_size, shuffle=False, num_workers=num_workers, pin_memory=True)  # test loader\n\nprint('Total batch size (train: %d, test: %d)' % (len(train_loader), len(test_loader)))  # 배치 개수 확인",
+          "answers": [
+            "T.Compose",
+            "T.RandomCrop(32, padding=4)",
+            "T.RandomHorizontalFlip()",
+            "T.ToTensor()",
+            "T.Normalize(CIFAR10_MEAN, CIFAR10_STD)",
+            "T.Compose",
+            "T.ToTensor()",
+            "T.Normalize(CIFAR10_MEAN, CIFAR10_STD)"
+          ],
+          "explanation": "1. T.Compose: 여러 transform을 지정한 순서대로 적용해야 하므로 사용합니다.\n2. T.RandomCrop(32, padding=4): 학습 이미지를 무작위로 자르고 padding을 주어 위치 변화에 덜 민감하게 만듭니다.\n3. T.RandomHorizontalFlip(): 좌우 반전을 추가해 학습 데이터 다양성을 늘리는 augmentation입니다.\n4. T.ToTensor(): PIL 이미지를 PyTorch가 처리하는 C,H,W tensor로 바꿉니다.\n5. T.Normalize(CIFAR10_MEAN, CIFAR10_STD): 채널별 평균과 표준편차로 입력 분포를 맞춰 학습을 안정화합니다.\n6. T.Compose: 여러 transform을 지정한 순서대로 적용해야 하므로 사용합니다.\n7. T.ToTensor(): PIL 이미지를 PyTorch가 처리하는 C,H,W tensor로 바꿉니다.\n8. T.Normalize(CIFAR10_MEAN, CIFAR10_STD): 채널별 평균과 표준편차로 입력 분포를 맞춰 학습을 안정화합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "여러 transform을 지정한 순서대로 적용해야 하므로 사용합니다. 학습 이미지를 무작위로 자르고 padding을 주어 위치 변화에 덜 민감하게 만듭니다."
+        },
+        {
+          "id": "vision-2",
+          "title": "2) ResNet18 모델 준비",
+          "prompt": "### 문제 2. 2) ResNet18 모델 준비\n- 원본 파일/셀: 01_ResNet18_CIFAR10.ipynb / code cell index 8\n- 목적: 목적:** CIFAR-10(32×32)에 맞는 ResNet18을 구성합니다.\n- 관찰 포인트:\n  - 관찰 포인트\n  - ImageNet용 stem(7×7 stride 2 + maxpool)은\n  - conv1을 3×3 stride 1로 바꾸고\n  - maxpool을 제거합니다.\n- 출제 포인트:\n  - 모델 layer/구조의 의미와 동작 원리\n- 빈칸 기준:\n  - Conv2d layer\n  - layer 제거/identity\n  - Linear layer",
+          "code": "def build_resnet18_for_cifar10(num_classes: int = 10):\n    model = models.resnet18(weights=None)  # ImageNet pretrained 없이 ResNet18 생성 (from scratch)\n    print(\"\\n\" + \"=\"*40)\n    print(\"=== PyTorch model structure (Before) ===\")  # 모델 구조 출력\n    print(\"=\"*40 + \"\\n\")\n    print(model)  # 구조 출력\n\n    model.conv1 = %%BLANK_0%%  # CIFAR용 stem\n    model.maxpool = %%BLANK_1%%  # maxpool 제거\n    model.fc = %%BLANK_2%%  # 최종 분류기 출력=10\n    return model\n\nmodel = build_resnet18_for_cifar10(num_classes).to(device)  # 모델 생성 후 device 이동\n\nprint(\"\\n\" + \"=\"*40)\nprint(\"=== PyTorch model structure (After) ===\")  # 모델 구조 출력\nprint(\"=\"*40 + \"\\n\")\nprint(model)  # 구조 출력\n\nnum_params = sum(p.numel() for p in model.parameters())  # 파라미터 개수\nprint(f'params: {num_params:,}')  # 출력",
+          "answers": [
+            "nn.Conv2d(3, 64, kernel_size=3, stride=1, padding=1, bias=False)",
+            "nn.Identity()",
+            "nn.Linear(model.fc.in_features, num_classes)"
+          ],
+          "explanation": "1. nn.Conv2d(3, 64, kernel_size=3, stride=1, padding=1, bias=False): 이미지의 공간 패턴을 channel feature로 추출하는 핵심 CNN layer입니다.\n2. nn.Identity(): CIFAR-10의 작은 32x32 입력에서는 초기 maxpool downsampling을 제거하기 위해 사용합니다.\n3. nn.Linear(model.fc.in_features, num_classes): 추출된 feature를 class 수에 맞는 logit으로 변환하는 분류 head입니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "이미지의 공간 패턴을 channel feature로 추출하는 핵심 CNN layer입니다. CIFAR-10의 작은 32x32 입력에서는 초기 maxpool downsampling을 제거하기 위해 사용합니다."
+        },
+        {
+          "id": "vision-3",
+          "title": "3) 학습 유틸리티",
+          "prompt": "### 문제 3. 3) 학습 유틸리티\n- 원본 파일/셀: 01_ResNet18_CIFAR10.ipynb / code cell index 10\n- 목적: 목적:** 학습/평가 루프를 재사용 가능하게 만들어 실험을 단순화합니다.\n- 관찰 포인트:\n  - 관찰 포인트\n  - model.train() vs model.eval() 차이\n  - AMP(Automatic Mixed Precision) 사용\n  - 계산이 복잡한 곳은 FP32를 쓰고, 단순한 곳은 FP16을 섞어서 사용\n- 출제 포인트:\n  - 모델 결과와 정답을 이용한 학습\n  - 평가 metric 및 예측 후처리\n- 빈칸 기준:\n  - 예측 class 선택\n  - train mode\n  - gradient 초기화\n  - forward pass\n  - loss 계산\n  - eval mode\n  - forward pass\n  - loss 계산",
+          "code": "@dataclass\nclass TrainConfig:\n    base_epochs_if_new: int = 20  # 처음 실험 시 epoch 수\n    extra_epochs_if_resume: int = 10  # 체크포인트 존재 시 추가 실험 epoch 수\n    lr: float = 0.1  # learning rate\n    weight_decay: float = 5e-4  # L2 정규화\n    momentum: float = 0.9  # SGD momentum\n    label_smoothing: float = 0.0  # 필요 시 label smoothing, 예) [0, 1, 0] ->  [0.05, 0.9, 0.05]\n\ncfg = TrainConfig()  # config 인스턴스 생성\n\ndef accuracy_top1(logits, targets):\n    preds = %%BLANK_0%%  # 가장 큰 logit의 클래스 선택, logits = [B, C], preds = [B]\n    return (preds == targets).float().mean().item()  # top-1 accuracy, scalar\n\nscaler = torch.amp.GradScaler(enabled=torch.cuda.is_available())  # AMP용 scaler, 학습 속도를 높이고 메모리 사용량을 줄임\nprint(scaler)\n\ndef train_one_epoch(model, loader, optimizer, criterion):\n    %%BLANK_1%%  # train mode(dropout/bn 동작 변경)\n    total_loss, total_acc = 0.0, 0.0  # 누적 loss/acc\n    n = 0  # 샘플 수 누적\n    t0 = time.time()  # 시간 측정 시작\n    for images, labels in loader:\n        images = images.to(device, non_blocking=True)  # 입력을 GPU로 이동 (Asynchronous transfer)\n        labels = labels.to(device, non_blocking=True)  # 라벨을 GPU로 이동 (Asynchronous transfer)\n\n        %%BLANK_2%%  # gradient 초기화\n        with torch.amp.autocast(device_type=device.type, enabled=torch.cuda.is_available()):  # AMP autocast\n            logits = %%BLANK_3%%  # forward\n            loss = %%BLANK_4%%  # loss 계산\n        scaler.scale(loss).backward()  # scaled backward\n        scaler.step(optimizer)  # optimizer step\n        scaler.update()  # scaler 업데이트\n\n        bs = images.size(0)  # batch size\n        total_loss += loss.item() * bs  # batch loss 누적\n        total_acc  += accuracy_top1(logits.detach(), labels) * bs  # logits값만 복사, batch acc 누적\n        n += bs  # 샘플 수 누적\n\n    dt = time.time() - t0  # epoch 수행 시간\n    return total_loss / n, total_acc / n, dt  # 평균 loss/acc/시간\n\n@torch.no_grad()   # Autograd off, 함수 내부에서 기울기 계산 멈춤\ndef evaluate(model, loader, criterion):\n    %%BLANK_5%%  # eval mode, i.e., Dropout 비활성화, BN Running Stats 고정\n    total_loss, total_acc = 0.0, 0.0  # 누적\n    n = 0  # 샘플 수\n    for images, labels in loader:\n        images = images.to(device, non_blocking=True)  # GPU 이동\n        labels = labels.to(device, non_blocking=True)  # GPU 이동\n        logits = %%BLANK_6%%  # forward\n        loss = %%BLANK_7%%  # loss\n        bs = images.size(0)  # batch size\n        total_loss += loss.item() * bs  # 누적\n        total_acc  += accuracy_top1(logits, labels) * bs  # 누적\n        n += bs  # 누적\n    return total_loss / n, total_acc / n  # 평균 loss/acc\n\ndef plot_history(hist):\n    epochs = np.arange(1, len(hist['train_loss'])+1)  # epoch index\n    plt.figure(figsize=(12,4))\n    plt.plot(epochs, hist['train_loss'], label='train_loss')  # train loss\n    plt.plot(epochs, hist['val_loss'], label='val_loss')  # val loss\n    plt.xlabel('epoch'); plt.ylabel('loss'); plt.legend(); plt.grid(True)\n    plt.show()\n\n    plt.figure(figsize=(12,4))\n    plt.plot(epochs, hist['train_acc'], label='train_acc')  # train acc\n    plt.plot(epochs, hist['val_acc'], label='val_acc')  # val acc\n    plt.xlabel('epoch'); plt.ylabel('acc'); plt.legend(); plt.grid(True)\n    plt.show()",
+          "answers": [
+            "logits.argmax(dim=1)",
+            "model.train()",
+            "optimizer.zero_grad(set_to_none=True)",
+            "model(images)",
+            "criterion(logits, labels)",
+            "model.eval()",
+            "model(images)",
+            "criterion(logits, labels)"
+          ],
+          "explanation": "1. logits.argmax(dim=1): 가장 큰 logit 위치가 모델이 선택한 class이므로 top-1 예측에 사용합니다.\n2. model.train(): Dropout/BatchNorm 등을 학습 모드로 전환해 parameter update에 맞게 동작시킵니다.\n3. optimizer.zero_grad(set_to_none=True): PyTorch gradient는 누적되므로 새 step 전에 이전 gradient를 초기화합니다.\n4. model(images): forward pass에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다.\n5. criterion(logits, labels): 모델 출력과 정답 label/mask를 비교해 학습 신호인 loss를 계산합니다.\n6. model.eval(): 평가/추론에서는 Dropout을 끄고 BatchNorm running statistics를 사용해야 합니다.\n7. model(images): forward pass에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다.\n8. criterion(logits, labels): 모델 출력과 정답 label/mask를 비교해 학습 신호인 loss를 계산합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "가장 큰 logit 위치가 모델이 선택한 class이므로 top-1 예측에 사용합니다. Dropout/BatchNorm 등을 학습 모드로 전환해 parameter update에 맞게 동작시킵니다."
+        },
+        {
+          "id": "vision-4",
+          "title": "4) ResNet18 학습",
+          "prompt": "### 문제 4. 4) ResNet18 학습\n- 원본 파일/셀: 01_ResNet18_CIFAR10.ipynb / code cell index 12\n- 목적: 목적:** CIFAR-10에서 ResNet18을 학습하고, 가장 좋은 성능의 모델을 저장합니다.\n- 관찰 포인트:\n  - 관찰 포인트\n  - resnet18_cifar10.pth가 있으면 그 모델을 로드하고 10 epoch만 추가 학습합니다.\n  - 파일이 없으면 20 epoch 학습합니다.\n  - 체크포인트로 실험을 이어갈 수 있다는 점\n- 출제 포인트:\n  - 모델 결과와 정답을 이용한 학습\n- 빈칸 기준:\n  - loss 함수 설정\n  - optimizer 설정",
+          "code": "criterion = %%BLANK_0%%  # 분류 loss\noptimizer = %%BLANK_1%%  # Mini-Batch SGD optimizer with Momentum\n\nckpt_path = 'resnet18_cifar10.pth'  # best checkpoint 경로\nhistory = {'train_loss': [], 'train_acc': [], 'val_loss': [], 'val_acc': [], 'lr': []}  # 기록용 dict\n\nstart_epoch = 0  # resume 시작 epoch\nbest_acc = -1.0  # best val acc\n\nif os.path.exists(ckpt_path):  # 체크포인트가 있으면 resume\n    ckpt = torch.load(ckpt_path, map_location=device, weights_only=True)  # checkpoint 로드\n    model.load_state_dict(ckpt['model'])  # 모델 가중치 로드\n    start_epoch = int(ckpt.get('epoch', 0))  # 저장된 epoch\n    best_acc = float(ckpt.get('val_acc', -1.0))  # 저장된 best acc\n    epochs_to_run = cfg.extra_epochs_if_resume  # 추가 실험 epoch = 10\n    print(f\"Found checkpoint. Resume from epoch {start_epoch} (best val_acc={best_acc:.4f}). Train +{epochs_to_run} epochs.\")\nelse:  # 체크포인트가 없으면 처음부터\n    epochs_to_run = cfg.base_epochs_if_new  # 신규 실험 epoch = 20\n    print(f\"No checkpoint. Train {epochs_to_run} epochs from scratch.\")\n\n# 학습률을 T_max에 맞춰 코사인 곡선 형태로 변화\nscheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs_to_run)  # 이번 실험 구간에 대해 cosine schedule\n\nfor e in range(1, epochs_to_run+1):\n    epoch = start_epoch + e  # 실제 epoch 번호(누적)\n    lr_now = optimizer.param_groups[0]['lr']  # 현재 lr, [ { 'params': [...], 'lr': 0.1, 'momentum': 0.9, 'weight_decay': 0.0005, ... } ]\n    tr_loss, tr_acc, dt = train_one_epoch(model, train_loader, optimizer, criterion)  # 1 epoch train\n    va_loss, va_acc = evaluate(model, test_loader, criterion)  # validation\n    scheduler.step()  # lr 스케줄 업데이트\n\n    history['train_loss'].append(tr_loss)  # 기록\n    history['train_acc'].append(tr_acc)  # 기록\n    history['val_loss'].append(va_loss)  # 기록\n    history['val_acc'].append(va_acc)  # 기록\n    history['lr'].append(lr_now)  # 기록\n\n    print(f\"Epoch {epoch:03d} | lr {lr_now:.4f} | train loss {tr_loss:.4f} acc {tr_acc:.4f} | val loss {va_loss:.4f} acc {va_acc:.4f} | {dt:.1f}s\")\n\n    if va_acc > best_acc:  # best 갱신 시 저장\n        best_acc = va_acc  # best 업데이트\n        torch.save({'model': model.state_dict(), 'epoch': epoch, 'val_acc': va_acc, 'config': cfg.__dict__}, ckpt_path)  # 체크포인트 저장\n        print(f\"  Saved best checkpoint: {ckpt_path} (val_acc={va_acc:.4f})\")\n\nprint('Best val acc:', best_acc)  # best 출력\nplot_history(history)  # 실험 곡선\n\nplt.figure(figsize=(12,3))\nplt.plot(np.arange(1, epochs_to_run+1), history['lr'])  # lr 변화(이번 구간)\nplt.xlabel('epoch'); plt.ylabel('lr'); plt.title('Learning rate schedule (this segment)'); plt.grid(True)\nplt.show()",
+          "answers": [
+            "nn.CrossEntropyLoss(label_smoothing=cfg.label_smoothing)",
+            "torch.optim.SGD(model.parameters(), lr=cfg.lr, momentum=cfg.momentum, weight_decay=cfg.weight_decay)"
+          ],
+          "explanation": "1. nn.CrossEntropyLoss(label_smoothing=cfg.label_smoothing): 모델 출력과 정답 label/mask를 비교해 학습 신호인 loss를 계산합니다.\n2. torch.optim.SGD(model.parameters(), lr=cfg.lr, momentum=cfg.momentum, weight_decay=cfg.weight_decay): optimizer는 gradient를 어떤 규칙과 learning rate로 갱신할지 정합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "모델 출력과 정답 label/mask를 비교해 학습 신호인 loss를 계산합니다. optimizer는 gradient를 어떤 규칙과 learning rate로 갱신할지 정합니다."
+        },
+        {
+          "id": "vision-5",
+          "title": "5) 추론(Inference)",
+          "prompt": "### 문제 5. 5) 추론(Inference)\n- 원본 파일/셀: 01_ResNet18_CIFAR10.ipynb / code cell index 14\n- 목적: 목적:** 학습된 모델이 실제로 어떤 클래스로 예측하는지 확인합니다.\n- 관찰 포인트:\n  - 관찰 포인트\n  - softmax 확률과 confidence(최대 확률)\n- 출제 포인트:\n  - 모델 결과와 정답을 이용한 학습\n  - 평가 metric 및 예측 후처리\n- 빈칸 기준:\n  - eval mode\n  - forward pass\n  - 확률 변환",
+          "code": "ckpt = torch.load(ckpt_path, map_location=device, weights_only=True)  # best checkpoint 로드\nmodel.load_state_dict(ckpt['model'])  # 최신 모델 가중치 적용\n%%BLANK_0%%  # eval 모드, i.e., Dropout 비활성화, BN Running Stats 고정\nprint('Loaded checkpoint epoch:', ckpt.get('epoch'), 'val_acc:', ckpt.get('val_acc'))  # 정보 출력\n\n@torch.no_grad()  # 자동 미분(Autograd) 기능 비활성화\ndef predict_batch(model, images):\n    logits = %%BLANK_1%%  # raw logits\n    probs = %%BLANK_2%%  # 확률로 변환\n    conf, pred = probs.max(dim=1)  # 최대 확률(conf)과 클래스(pred)\n    return pred, conf, probs\n\nimages, labels = next(iter(test_loader))  # test 배치 하나\nimages = images.to(device)  # GPU 이동\nlabels = labels.to(device)  # GPU 이동\npred, conf, probs = predict_batch(model, images)  # 예측\n\nk = 16  # 시각화 샘플 수\nimgs_dn = denorm(images[:k].cpu()).clamp(0,1)  # 역정규화\n\ngrid = torchvision.utils.make_grid(imgs_dn, nrow=8)  # 그리드\nplt.figure(figsize=(12,6))\nplt.imshow(grid.permute(1,2,0))  # HWC로 변환\nplt.axis('off')\nplt.title('Inference samples')\nplt.show()\n\nfor i in range(k):\n    gt = class_names[int(labels[i])]  # 정답 클래스명\n    pr = class_names[int(pred[i])]  # 예측 클래스명\n    cf = float(conf[i])  # confidence\n    print(f\"[{i:02d}] GT={gt:>10s} | Pred={pr:>10s} | conf={cf:.3f}\")  # 출력",
+          "answers": [
+            "model.eval()",
+            "model(images)",
+            "F.softmax(logits, dim=1)"
+          ],
+          "explanation": "1. model.eval(): 평가/추론에서는 Dropout을 끄고 BatchNorm running statistics를 사용해야 합니다.\n2. model(images): forward pass에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다.\n3. F.softmax(logits, dim=1): class logit을 class별 확률 분포로 바꿔 confidence나 attention 확률을 해석합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "평가/추론에서는 Dropout을 끄고 BatchNorm running statistics를 사용해야 합니다. forward pass에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다."
+        },
+        {
+          "id": "vision-6",
+          "title": "6) 성능 분석: Confusion Matrix / 클래스별 정확도 / 오분류 샘플",
+          "prompt": "### 문제 6. 6) 성능 분석: Confusion Matrix / 클래스별 정확도 / 오분류 샘플\n- 원본 파일/셀: 01_ResNet18_CIFAR10.ipynb / code cell index 16\n- 목적: 목적: 단순 overall accuracy 말고, 어떤 클래스가 서로 헷갈리는지**를 분석합니다.\n- 관찰 포인트:\n  - 관찰 포인트\n  - Confusion Matrix에서 off-diagonal가 큰 위치 = 헷갈리는 클래스 쌍\n  - 클래스별 accuracy로 데이터/모델의 약점 찾기\n- 출제 포인트:\n  - 평가 metric 및 예측 후처리 원리\n- 빈칸 기준:\n  - 평가/추론에서 gradient 비활성화\n  - 평가 모드 전환\n  - confusion matrix에서 정답/예측 쌍 누적\n  - 클래스별 accuracy 계산",
+          "code": "%%BLANK_0%%\ndef collect_predictions(model, loader):\n    %%BLANK_1%%  # eval 모드\n    all_preds, all_labels, all_images = [], [], []  # 누적 리스트\n    for images, labels in loader:\n        images = images.to(device)  # GPU 이동\n        labels = labels.to(device)  # GPU 이동\n        preds, conf, _ = predict_batch(model, images)  # 예측\n        all_preds.append(preds.cpu())  # CPU로 모아두기\n        all_labels.append(labels.cpu())  # CPU로 모아두기\n        all_images.append(images.cpu())  # 이미지도 저장(오분류 시각화용)\n    return torch.cat(all_images), torch.cat(all_preds), torch.cat(all_labels)  # 전체 텐서로 결합\n\ndef confusion_and_perclass(preds, labels, num_classes):\n    cm = torch.zeros((num_classes, num_classes), dtype=torch.int64)  # confusion matrix 초기화\n    for t, p in zip(labels, preds):\n        %%BLANK_2%%  # GT=t, Pred=p 카운트 증가\n    per_class_acc = %%BLANK_3%%  # 클래스별 정확도\n    return cm, per_class_acc\n\nimages_all, preds_all, labels_all = collect_predictions(model, test_loader)  # test 전체 예측 수집\ncm, pacc = confusion_and_perclass(preds_all, labels_all, num_classes)  # confusion + per-class\n\nplt.figure(figsize=(8,7))\nplt.imshow(cm.numpy())  # confusion matrix 이미지화\nplt.title('Confusion Matrix (Test)')\nplt.xlabel('Pred'); plt.ylabel('GT')\nplt.xticks(range(num_classes), class_names, rotation=45, ha='right')\nplt.yticks(range(num_classes), class_names)\nplt.colorbar()\nplt.tight_layout()\nplt.show()\n\nprint('Per-class accuracy:')\nfor i, a in enumerate(pacc.tolist()):\n    print(f\"{class_names[i]:>10s}: {a:.3f}\")  # 클래스별 정확도 출력\n\n# 오분류 샘플 랜덤 16개 표시\nmis_idx = (preds_all != labels_all).nonzero(as_tuple=False).squeeze(1)  # 오분류 인덱스, squeeze(1) : 1번째 인덱스 차원 제거\nprint('num misclassified:', int(mis_idx.numel()))  # 오분류 개수\nif mis_idx.numel() > 0:\n    sel = mis_idx[torch.randperm(mis_idx.numel())[:16]]  # 랜덤 16개 선택\n    imgs = denorm(images_all[sel]).clamp(0,1)  # 역정규화\n    grid = torchvision.utils.make_grid(imgs, nrow=8)  # 그리드\n    plt.figure(figsize=(12,5))\n    plt.imshow(grid.permute(1,2,0))  # 표시\n    plt.axis('off')\n    plt.title('Random misclassified examples')\n    plt.show()\n\n    for j, idx in enumerate(sel.tolist()):\n        gt = class_names[int(labels_all[idx])]  # GT\n        pr = class_names[int(preds_all[idx])]  # Pred\n        print(f\"[{j:02d}] idx={idx:5d} GT={gt:>10s} Pred={pr:>10s}\")  # 출력",
+          "answers": [
+            "@torch.no_grad()",
+            "model.eval()",
+            "cm[int(t), int(p)] += 1",
+            "cm.diagonal().float() / torch.clamp(cm.sum(dim=1).float(), min=1.0)"
+          ],
+          "explanation": "1. @torch.no_grad(): 평가에서는 gradient를 저장할 필요가 없으므로 메모리와 연산을 줄입니다.\n2. model.eval(): Dropout/BatchNorm을 평가 모드로 고정해 일관된 예측을 얻습니다.\n3. cm[int(t), int(p)] += 1: confusion matrix는 행을 정답, 열을 예측으로 두고 각 정답/예측 쌍의 빈도를 누적합니다.\n4. cm.diagonal().float() / torch.clamp(cm.sum(dim=1).float(), min=1.0): 대각선은 클래스별 정답 수이고 행 합은 해당 정답 클래스의 전체 수이므로 클래스별 accuracy가 됩니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "평가에서는 gradient를 저장할 필요가 없으므로 메모리와 연산을 줄입니다. Dropout/BatchNorm을 평가 모드로 고정해 일관된 예측을 얻습니다."
+        },
+        {
+          "id": "vision-7",
+          "title": "2) ViT 모델 구성 개요",
+          "prompt": "## 02_ViT_CIFAR10.ipynb\n\n### 문제 7. 2) ViT 모델 구성 개요\n- 원본 파일/셀: 02_ViT_CIFAR10.ipynb / code cell index 8\n- 출제 포인트:\n  - 모델 layer/구조의 의미와 동작 원리\n- 빈칸 기준:\n  - LayerNorm\n  - Linear layer\n  - ReLU activation\n  - Linear layer\n  - Linear layer\n  - Linear layer\n  - layer 제거/identity\n  - patch rearrange",
+          "code": "def pair(t):  # image_size/patch_size를 (H,W) 형태로 통일하는 유틸\n    return t if isinstance(t, tuple) else (t, t)\n\n\nclass PreNorm(nn.Module):  # Transformer의 Pre-LN 구조: LayerNorm 후 블록 실행\n    def __init__(self, dim, fn):\n        super().__init__()\n        self.norm = %%BLANK_0%%  # 토큰 임베딩 차원(dim) 기준 LayerNorm -> 패치별 정규화\n        self.fn = fn\n    def forward(self, x, **kwargs):\n        return self.fn(self.norm(x), **kwargs)  # 정규화된 토큰을 Attention/FFN에 전달\n\nclass FeedForward(nn.Module):  # Transformer의 FFN(MLP) 블록 -> 패치 자체의 정보를 더 깊게 분석\n    def __init__(self, dim, hidden_dim, dropout = 0.):\n        super().__init__()\n        self.net = nn.Sequential(  # FFN: Linear→GELU→Dropout→Linear→Dropout 구성\n            %%BLANK_1%%,\n            %%BLANK_2%%,\n            nn.Dropout(dropout),\n            %%BLANK_3%%,\n            nn.Dropout(dropout)\n        )\n    def forward(self, x):\n        return self.net(x)\n\nclass Attention(nn.Module):  # 멀티헤드 Self-Attention(MHSA) 구현\n    def __init__(self, dim, heads = 4, dim_head = 64, dropout = 0.):\n        super().__init__()\n        inner_dim = dim_head *  heads  # 전체 헤드 차원 = head 수 × head 차원\n        project_out = not (heads == 1 and dim_head == dim)\n\n        self.heads = heads  # 멀티헤드 개수 저장\n        self.scale = dim_head ** -0.5  # Scaled dot-product를 위한 스케일(1/√d)\n\n        self.attend = nn.Softmax(dim = -1)  # attention score를 확률로 변환(softmax), 마지막 차원 : sequence length N\n        self.last_attn = None  # (학습/추론 시) 마지막 forward에서의 attention map 저장용(시각화/분석)  # attention score를 확률로 변환(softmax), 마지막 차원 : sequence length N\n        self.to_qkv = %%BLANK_4%%  # 입력 토큰→Q,K,V를 한 번에 선형 변환\n\n        self.to_out = nn.Sequential(  # 헤드들을 합친 뒤 출력 투영 + 드롭아웃\n            %%BLANK_5%%,\n            nn.Dropout(dropout)\n        ) if project_out else %%BLANK_6%%\n\n    def forward(self, x):\n        b, n, _, h = *x.shape, self.heads   # x = [batch Size, tokens, embedding dimension]\n        qkv = self.to_qkv(x).chunk(3, dim = -1)  # 선형변환 결과를 Q,K,V로 분할 -> (Q, K ,V)\n        q, k, v = map(lambda t: %%BLANK_7%% -> b h n d', h = h), qkv)  # multi-head 연산을 위해 각 head 기준 n x d 로 분리\n\n        dots = einsum('b h i d, b h j d -> b h i j', q, k) * self.scale  # 각 토큰 간 유사도(Q·Kᵀ) 계산 후 스케일 적용\n\n        attn = self.attend(dots)  # 토큰 간 가중치(attention map) 생성\n        self.last_attn = attn.detach()  # 그래프에서 분리(detach)해서 저장 (시각화 목적)\n\n        out = einsum('b h i j, b h j d -> b h i d', attn, v)  # attention 가중합으로 새로운 토큰 표현(out) 계산\n        out = rearrange(out, 'b h n d -> b n (h d)')  # 헤드 차원을 다시 합쳐 (batch, tokens, dim)로 복원\n        return self.to_out(out)  # 최종 투영을 거쳐 Attention 블록 출력 반환\n\nclass Transformer(nn.Module):  # Encoder block을 여러 층(depth) 쌓는 Transformer\n    def __init__(self, dim, depth, heads, dim_head, mlp_dim, dropout = 0.):\n        super().__init__()\n        self.layers = nn.ModuleList([])  # 각 층(Attention+FFN)을 담을 컨테이너\n        for _ in range(depth):  # depth 만큼 Encoder block 반복 생성\n            self.layers.append(nn.ModuleList([  # 한 층 = (PreNorm+Attention) + (PreNorm+FFN)\n                PreNorm(dim, Attention(dim, heads = heads, dim_head = dim_head, dropout = dropout)),\n                PreNorm(dim, FeedForward(dim, mlp_dim, dropout = dropout))\n            ]))\n    def forward(self, x):\n        for attn, ff in self.layers:\n            x = attn(x) + x  # Residual 연결: Attention 결과를 입력에 더해 정보 보존\n            x = ff(x) + x  # Residual 연결: FFN 결과를 입력에 더해 정보 보존\n        return x",
+          "answers": [
+            "nn.LayerNorm(dim)",
+            "nn.Linear(dim, hidden_dim)",
+            "nn.ReLU()",
+            "nn.Linear(hidden_dim, dim)",
+            "nn.Linear(dim, inner_dim * 3, bias = False)",
+            "nn.Linear(inner_dim, dim)",
+            "nn.Identity()",
+            "rearrange(t, 'b n (h d)"
+          ],
+          "explanation": "1. nn.LayerNorm(dim): Transformer 계열에서 token feature를 정규화해 attention/MLP 학습을 안정화합니다.\n2. nn.Linear(dim, hidden_dim): 추출된 feature를 class 수에 맞는 logit으로 변환하는 분류 head입니다.\n3. nn.ReLU(): ReLU activation에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다.\n4. nn.Linear(hidden_dim, dim): 추출된 feature를 class 수에 맞는 logit으로 변환하는 분류 head입니다.\n5. nn.Linear(dim, inner_dim * 3, bias = False): 추출된 feature를 class 수에 맞는 logit으로 변환하는 분류 head입니다.\n6. nn.Linear(inner_dim, dim): 추출된 feature를 class 수에 맞는 logit으로 변환하는 분류 head입니다.\n7. nn.Identity(): CIFAR-10의 작은 32x32 입력에서는 초기 maxpool downsampling을 제거하기 위해 사용합니다.\n8. rearrange(t, 'b n (h d): 이미지를 patch 단위 token sequence로 바꾸기 위한 shape 변환입니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "Transformer 계열에서 token feature를 정규화해 attention/MLP 학습을 안정화합니다. 추출된 feature를 class 수에 맞는 logit으로 변환하는 분류 head입니다."
+        },
+        {
+          "id": "vision-8",
+          "title": "2-1) ViTConfig + ViT(모델 본체) 구현",
+          "prompt": "### 문제 8. 2-1) ViTConfig + ViT(모델 본체) 구현\n- 원본 파일/셀: 02_ViT_CIFAR10.ipynb / code cell index 10\n- 목적: 목적: ViT의 핵심 구성 요소(패치 임베딩, CLS 토큰, 위치 임베딩, Transformer Encoder 블록, 분류 헤드)를 코드로 직접 확인**합니다.\n- 관찰 포인트:\n  - 관찰 포인트\n  - image_size, patch_size → 패치 개수(num_patches)와 토큰 시퀀스 길이가 어떻게 결정되는지\n  - depth(블록 개수), heads(멀티헤드 수), dim(토큰 임베딩 차원)이 연산량/표현력에 어떤 영향을 주는지\n  - Pre-LN + Residual 구조가 어디에 적용되는지(안정적인 학습을 위한 표준 패턴)\n- 출제 포인트:\n  - 모델 layer/구조의 의미와 동작 원리\n- 빈칸 기준:\n  - 패치 벡터를 Transformer hidden size로 투영\n  - 분류 head의 정규화와 class logit projection\n  - CLS token을 patch token 앞에 결합\n  - 위치 임베딩으로 patch 순서/공간 위치 정보 주입\n  - Transformer encoder를 통한 token 간 self-attention 계산\n  - CLS token 또는 mean pooling으로 이미지 표현 선택\n  - 분류 head로 최종 class logits 출력",
+          "code": "@dataclass\nclass ViTConfig:\n    # 입력/토큰화 관련\n    image_size: 'Union[int, Tuple[int, int]]'          # 입력 이미지 크기 (H, W) 또는 정수(정수면 정사각형)\n    patch_size: 'Union[int, Tuple[int, int]]'          # 패치 크기 (Ph, Pw) 또는 정수\n    channels: int = 3                          # 입력 채널 수 (CIFAR-10=3, MNIST=1)\n\n    # 모델 본체(Encoder) 관련\n    dim: int = 64                              # 토큰 임베딩 차원(Transformer의 hidden size)\n    depth: int = 6                             # Encoder 블록 개수(= Transformer layer 수)\n    heads: int = 4                             # Multi-Head Self-Attention의 head 개수\n    dim_head: int = 64                         # 각 head의 Q/K/V 차원\n    mlp_dim: int = 128                         # FFN(MLP) 중간 차원\n\n    # 분류/출력 관련\n    num_classes: int = 10                      # 분류 클래스 수\n    pool: str = \"cls\"                          # \"cls\": CLS 토큰 사용, \"mean\": 토큰 평균 풀링\n    dropout: float = 0.0                       # Encoder 내부 dropout(Attention/FFN)\n    emb_dropout: float = 0.0                   # 패치+포지션 임베딩 단계 dropout\n\n\nclass ViT(nn.Module):\n    \"\"\"Vision Transformer (ViT)\n    - 이미지를 패치로 쪼개 토큰 시퀀스를 만들고\n    - CLS 토큰 + 위치 임베딩을 더한 뒤\n    - Transformer Encoder로 전역(Self-Attention) 관계를 학습하여\n    - CLS(또는 mean pool) 표현으로 분류합니다.\n    \"\"\"\n\n    def __init__(self, cfg: ViTConfig):\n        super().__init__()\n\n        # 1) 입력 해상도/패치 크기를 (H,W) 튜플로 정규화\n        image_height, image_width = pair(cfg.image_size)\n        patch_height, patch_width = pair(cfg.patch_size)\n\n        # 2) 패치가 이미지에 딱 나누어 떨어져야 (h, w) 그리드가 정확히 형성됨\n        assert image_height % patch_height == 0 and image_width % patch_width == 0, \"Image dimensions must be divisible by the patch size.\"\n\n        # 3) 패치 개수(=토큰 개수)와 한 패치의 펼친 차원 계산\n        num_patches = (image_height // patch_height) * (image_width // patch_width)\n        patch_dim = cfg.channels * patch_height * patch_width\n\n        # 4) 풀링 방식 검증: CLS 토큰을 쓸지 mean pool을 쓸지 선택\n        assert cfg.pool in {\"cls\", \"mean\"}, \"pool must be 'cls' or 'mean'\"\n\n        # 5) 패치 토큰화: (B,C,H,W) -> (B, N, patch_dim) -> (B, N, dim)\n        self.to_patch_embedding = nn.Sequential(\n            # 패치 그리드로 자른 뒤, 각 패치를 1D 벡터로 펼쳐 토큰 시퀀스를 만듦\n            Rearrange(\n                \"b c (h p1) (w p2) -> b (h w) (p1 p2 c)\",\n                p1=patch_height,\n                p2=patch_width,\n            ),\n            # 펼친 패치 벡터를 Transformer hidden size(dim)로 선형 투영\n            %%BLANK_0%%,\n        )\n\n        # 6) CLS 토큰 + 위치 임베딩(학습 파라미터)\n        self.cls_token = nn.Parameter(torch.randn(1, 1, cfg.dim))\n        self.pos_embedding = nn.Parameter(torch.randn(1, num_patches + 1, cfg.dim))\n        self.dropout = nn.Dropout(cfg.emb_dropout)\n\n        # 7) Transformer Encoder 스택(Attention + FFN + Residual/PreNorm)\n        self.transformer = Transformer(\n            dim=cfg.dim,\n            depth=cfg.depth,\n            heads=cfg.heads,\n            dim_head=cfg.dim_head,\n            mlp_dim=cfg.mlp_dim,\n            dropout=cfg.dropout,\n        )\n\n        self.pool = cfg.pool\n\n        # 8) 분류 헤드: (CLS/mean) 표현 -> LayerNorm -> Linear(logits)\n        self.mlp_head = nn.Sequential(\n            %%BLANK_1%%,\n            %%BLANK_2%%,\n        )\n\n    def forward(self, img):\n        # A) 패치 임베딩으로 토큰 시퀀스 생성: (B,C,H,W) -> (B,N,dim)\n        x = self.to_patch_embedding(img)\n        b, n, _ = x.shape\n\n        # B) CLS 토큰을 배치만큼 복제해 시퀀스 맨 앞에 붙임: (B,1,dim)\n        cls_tokens = repeat(self.cls_token, \"1 1 d -> b 1 d\", b=b)\n        x = %%BLANK_3%%  # (B, N+1, dim)\n\n        # C) 위치 임베딩을 더해 토큰 순서(공간 위치) 정보를 주입\n        x = %%BLANK_4%%   # (B, N+1, dim) + (1, N+1, dim) -> Broadcasting\n        x = self.dropout(x)\n\n        # D) Encoder를 통과하며 전역 의존성(Self-Attention) 학습\n        x = %%BLANK_5%%  # (B, N+1, dim)\n\n        # E) 이미지 표현 벡터 선택: CLS 토큰(0번) 또는 mean pooling\n        x = %%BLANK_6%%   # (B, dim)\n\n        # F) 최종 logits 출력 (softmax는 CrossEntropyLoss 내부에서 처리)\n        return %%BLANK_7%%",
+          "answers": [
+            "nn.Linear(patch_dim, cfg.dim)",
+            "nn.LayerNorm(cfg.dim)",
+            "nn.Linear(cfg.dim, cfg.num_classes)",
+            "torch.cat((cls_tokens, x), dim=1)",
+            "x + self.pos_embedding[:, : (n + 1)]",
+            "self.transformer(x)",
+            "x[:, 0] if self.pool == \"cls\" else x.mean(dim=1)",
+            "self.mlp_head(x)"
+          ],
+          "explanation": "1. nn.Linear(patch_dim, cfg.dim): 각 패치를 펼친 벡터를 Transformer가 처리할 hidden dimension으로 투영합니다.\n2. nn.LayerNorm(cfg.dim): 분류 head에 들어가기 전 token representation을 정규화해 출력 안정성을 높입니다.\n3. nn.Linear(cfg.dim, cfg.num_classes): 이미지 표현 벡터를 CIFAR-10의 class 수에 맞는 logit으로 변환합니다.\n4. torch.cat((cls_tokens, x), dim=1): CLS token을 patch token 시퀀스 앞에 붙여 최종 분류에 사용할 대표 token을 만듭니다.\n5. x + self.pos_embedding[:, : (n + 1)]: patch token은 순서만으로 공간 위치를 알 수 없으므로 학습 가능한 positional embedding을 더합니다.\n6. self.transformer(x): Transformer encoder에서 self-attention과 FFN을 거치며 token 간 전역 관계를 학습합니다.\n7. x[:, 0] if self.pool == \"cls\" else x.mean(dim=1): 분류에 사용할 이미지 표현으로 CLS token 또는 전체 token 평균을 선택합니다.\n8. self.mlp_head(x): 분류 head를 통과시켜 CrossEntropyLoss에 넣을 class logits를 반환합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "각 패치를 펼친 벡터를 Transformer가 처리할 hidden dimension으로 투영합니다. 분류 head에 들어가기 전 token representation을 정규화해 출력 안정성을 높입니다."
+        },
+        {
+          "id": "vision-9",
+          "title": "2-2) ViT 하이퍼파라미터 설정 (vit_cfg)",
+          "prompt": "### 문제 9. 2-2) ViT 하이퍼파라미터 설정 (vit_cfg)\n- 원본 파일/셀: 02_ViT_CIFAR10.ipynb / code cell index 12\n- 목적: 목적: ViT의 구조를 결정하는 설정값을 한 곳에서 정의하고, 아래 ViT(vit_cfg)가 어떤 형태의 모델**을 만드는지 연결해 봅니다.\n- 관찰 포인트:\n  - 관찰 포인트\n  - patch_size가 작아질수록 토큰 수가 늘어 Self-Attention 비용이 증가합니다.\n  - depth/heads/dim은 성능뿐 아니라 학습 시간·메모리에도 직접 영향을 줍니다.\n  - CIFAR-10(32×32, RGB)에서도 과도한 설정은 학습 불안정/과적합을 유발할 수 있습니다.\n- 출제 포인트:\n  - 모델 결과와 정답을 이용한 학습\n- 빈칸 기준:\n  - optimizer 설정",
+          "code": "# ViT 설정을 한 곳에 모아두면(=config) 모델 구조를 한눈에 파악하기 쉽습니다.\nvit_cfg = ViTConfig(\n        image_size=32,      # CIFAR-10: 32x32\n    patch_size=4,       # 4x4 패치 -> (32/4)^2 = 64개 패치 토큰\n        channels=3,         # CIFAR-10은 컬러(3채널)\n    dim=64,             # 토큰 임베딩 차원\n    depth=6,            # Encoder 블록 수\n    heads=4,            # MHSA head 수\n    dim_head=64,        # head당 Q/K/V 차원\n    mlp_dim=128,        # FFN 중간 차원\n    num_classes=10,     # 0~9\n    pool=\"cls\",         # CLS 토큰으로 분류\n    dropout=0.0,        # Encoder dropout\n    emb_dropout=0.0,    # 임베딩 dropout\n)\n\nmodel = ViT(vit_cfg).to(device)\noptimizer = %%BLANK_0%%    # Momentum + RMSProp",
+          "answers": [
+            "optim.Adam(model.parameters(), lr=0.003)"
+          ],
+          "explanation": "1. optim.Adam(model.parameters(), lr=0.003): optimizer는 gradient를 어떤 규칙과 learning rate로 갱신할지 정합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "optimizer는 gradient를 어떤 규칙과 learning rate로 갱신할지 정합니다. 목적: ViT의 구조를 결정하는 설정값을 한 곳에서 정의하고, 아래 ViT(vit_cfg)가 어떤 형태의 모델**을 만드는지 연결해 봅니다."
+        },
+        {
+          "id": "vision-10",
+          "title": "4) Training (학습 루프)",
+          "prompt": "### 문제 10. 4) Training (학습 루프)\n- 원본 파일/셀: 02_ViT_CIFAR10.ipynb / code cell index 18\n- 목적: 목적:** ViT를 CIFAR-10 학습 데이터로 학습시켜, *토큰 기반 분류가 실제로 동작*하는 것을 확인합니다.\n- 관찰 포인트:\n  - 관찰 포인트:\n  - model.train() 상태에서 드롭아웃/정규화가 어떻게 동작하는지\n  - 손실(loss)이 줄어드는지(학습이 되는지)\n- 출제 포인트:\n  - 모델 결과와 정답을 이용한 학습\n- 빈칸 기준:\n  - train mode\n  - gradient 초기화\n  - forward pass\n  - loss 계산\n  - backpropagation\n  - parameter update",
+          "code": "def train_epoch(model, optimizer, data_loader, loss_history):\n    \"\"\"한 epoch 학습을 수행하고, 진행 상황을 epoch당 '딱 5번'만 출력합니다.\"\"\"\n    total_samples = len(data_loader.dataset)\n    %%BLANK_0%%\n\n    # epoch당 출력 5회(0%, 25%, 50%, 75%, 마지막)로 고정\n    n_steps = len(data_loader)\n    log_steps = {\n        0,\n        max(0, n_steps // 4),\n        max(0, n_steps // 2),\n        max(0, (3 * n_steps) // 4),\n        n_steps - 1,\n    }\n\n    for i, (data, target) in enumerate(data_loader):\n        data = data.to(device)\n        target = target.to(device)\n\n        %%BLANK_1%%\n        output = %%BLANK_2%%  # Softmax\n        loss = %%BLANK_3%%           # Negative Log Likelihood\n        # nn.CrossEntropyLoss(model(data), target)\n        %%BLANK_4%%\n        %%BLANK_5%%\n\n        if i in log_steps:\n            seen = min((i + 1) * len(data), total_samples)\n            print(f\"[{seen:5d}/{total_samples:5d} ({100.0 * (i+1) / n_steps:5.1f}%)]  Loss: {loss.item():.4f}\")\n            loss_history.append(loss.item())",
+          "answers": [
+            "model.train()",
+            "optimizer.zero_grad()",
+            "F.log_softmax(model(data), dim=1)",
+            "F.nll_loss(output, target)",
+            "loss.backward()",
+            "optimizer.step()"
+          ],
+          "explanation": "1. model.train(): Dropout/BatchNorm 등을 학습 모드로 전환해 parameter update에 맞게 동작시킵니다.\n2. optimizer.zero_grad(): PyTorch gradient는 누적되므로 새 step 전에 이전 gradient를 초기화합니다.\n3. F.log_softmax(model(data), dim=1): class logit을 class별 확률 분포로 바꿔 confidence나 attention 확률을 해석합니다.\n4. F.nll_loss(output, target): 모델 출력과 정답 label/mask를 비교해 학습 신호인 loss를 계산합니다.\n5. loss.backward(): loss를 기준으로 각 parameter의 gradient를 계산합니다.\n6. optimizer.step(): 계산된 gradient를 이용해 모델 parameter를 갱신합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "Dropout/BatchNorm 등을 학습 모드로 전환해 parameter update에 맞게 동작시킵니다. PyTorch gradient는 누적되므로 새 step 전에 이전 gradient를 초기화합니다."
+        },
+        {
+          "id": "vision-11",
+          "title": "4) Training (학습 루프)",
+          "prompt": "### 문제 11. 4) Training (학습 루프)\n- 원본 파일/셀: 02_ViT_CIFAR10.ipynb / code cell index 19\n- 목적: 목적:** ViT를 CIFAR-10 학습 데이터로 학습시켜, *토큰 기반 분류가 실제로 동작*하는 것을 확인합니다.\n- 관찰 포인트:\n  - 관찰 포인트:\n  - model.train() 상태에서 드롭아웃/정규화가 어떻게 동작하는지\n  - 손실(loss)이 줄어드는지(학습이 되는지)\n- 출제 포인트:\n  - 모델 결과와 정답을 이용한 학습\n- 빈칸 기준:\n  - eval mode\n  - forward pass\n  - loss 계산",
+          "code": "def evaluate(model, data_loader, loss_history):\n    \"\"\"test_loader로 1회 평가하고 (loss, acc)를 반환합니다.\"\"\"\n    %%BLANK_0%%\n\n    total_samples = len(data_loader.dataset)\n    correct_samples = 0\n    total_loss = 0.0\n\n    with torch.no_grad():\n        for data, target in data_loader:\n            data = data.to(device)\n            target = target.to(device)\n\n            output = %%BLANK_1%%\n            loss = %%BLANK_2%%\n            _, pred = torch.max(output, dim=1)\n\n            total_loss += float(loss.item())\n            correct_samples += int(pred.eq(target).sum().item())\n\n    avg_loss = total_loss / total_samples\n    acc = correct_samples / total_samples\n\n    loss_history.append(avg_loss)\n    print(\n        f\"Average test loss: {avg_loss:.4f}  \"\n        f\"Accuracy: {correct_samples:5d}/{total_samples:5d} ({acc*100:.2f}%)\\n\"\n    )\n    return avg_loss, acc",
+          "answers": [
+            "model.eval()",
+            "F.log_softmax(model(data), dim=1)",
+            "F.nll_loss(output, target, reduction='sum')"
+          ],
+          "explanation": "1. model.eval(): 평가/추론에서는 Dropout을 끄고 BatchNorm running statistics를 사용해야 합니다.\n2. F.log_softmax(model(data), dim=1): class logit을 class별 확률 분포로 바꿔 confidence나 attention 확률을 해석합니다.\n3. F.nll_loss(output, target, reduction='sum'): 모델 출력과 정답 label/mask를 비교해 학습 신호인 loss를 계산합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "평가/추론에서는 Dropout을 끄고 BatchNorm running statistics를 사용해야 합니다. class logit을 class별 확률 분포로 바꿔 confidence나 attention 확률을 해석합니다."
+        },
+        {
+          "id": "vision-12",
+          "title": "2) 입력 전처리 및 박스 좌표 후처리",
+          "prompt": "## 03_DETR.ipynb\n\n### 문제 12. 2) 입력 전처리 및 박스 좌표 후처리\n- 원본 파일/셀: 03_DETR.ipynb / code cell index 7\n- 목적: 목적:** DETR 입력 규격에 맞게 이미지를 전처리하고, 모델이 예측한 박스를 원본 이미지 좌표계로 되돌리는 함수를 준비합니다.\n- 관찰 포인트:\n  - 관찰 포인트\n  - T.Compose([...])는 Resize/Normalize 등 입력 변환을 순차적으로 적용함\n  - DETR의 박스는 보통 정규화 좌표(cx, cy, w, h) 형태이므로, 시각화를 위해 픽셀 좌표로 스케일 복원이 필요함\n  - 후처리 함수는 (정규화 → 픽셀) 변환과 (cx,cy,w,h) → (x1,y1,x2,y2) 변환 역할을 담당함\n- 출제 포인트:\n  - 모델 layer/구조의 의미와 동작 원리\n  - 학습/평가 의도에 맞는 데이터 구성과 이미지 변형\n- 빈칸 기준:\n  - transform 순차 구성\n  - 입력 크기 resize\n  - tensor 변환\n  - 채널 정규화\n  - box format conversion\n  - tensor stack\n  - box format conversion",
+          "code": "# [DETR] 입력 전처리 + 박스 좌표 후처리 함수\n# - DETR은 COCO로 학습된 ResNet backbone을 사용하므로, ImageNet mean/std 정규화를 맞춰야 합니다.\n# - 모델 출력 박스는 (cx, cy, w, h) 형식이며 0~1로 정규화되어 있으므로, (xmin, ymin, xmax, ymax)로 변환 후 원본 이미지 크기로 rescale 합니다.\n\n# standard PyTorch mean-std input image normalization\ntransform = %%BLANK_0%%([  # 전처리 파이프라인 정의(논문/코드: data augmentation과 정규화)\n    %%BLANK_1%%,  # 짧은 변을 800에 맞추는 리사이즈(공식 데모 설정)\n    %%BLANK_2%%,  # PIL → torch.Tensor (C,H,W), 0~1 스케일\n    %%BLANK_3%%  # ImageNet mean/std로 정규화(backbone 사전학습 분포와 정합)\n])\n\n# for output bounding box post-processing\ndef %%BLANK_4%%:  # (cx,cy,w,h) → (xmin,ymin,xmax,ymax) 변환\n    x_c, y_c, w, h = x.unbind(1)  # 각 성분을 분리: x.shape=(N,4) 가정\n    b = [(x_c - 0.5 * w), (y_c - 0.5 * h),  # 중심좌표에서 좌상/우하 꼭짓점 계산\n         (x_c + 0.5 * w), (y_c + 0.5 * h)]\n    return %%BLANK_5%%  # (N,4)로 다시 스택\n\ndef rescale_bboxes(out_bbox, size):  # 정규화 박스를 픽셀 좌표로 변환\n    img_w, img_h = size  # PIL size = (W,H)\n    b = %%BLANK_6%%  # 우선 xyxy로 변환\n    b = b * torch.tensor([img_w, img_h, img_w, img_h], dtype=torch.float32)  # (W,H,W,H) 스케일로 곱해 픽셀 단위로 확장\n    return b",
+          "answers": [
+            "T.Compose",
+            "T.Resize(800)",
+            "T.ToTensor()",
+            "T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])",
+            "box_cxcywh_to_xyxy(x)",
+            "torch.stack(b, dim=1)",
+            "box_cxcywh_to_xyxy(out_bbox)"
+          ],
+          "explanation": "1. T.Compose: 여러 transform을 지정한 순서대로 적용해야 하므로 사용합니다.\n2. T.Resize(800): 입력 크기 resize에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다.\n3. T.ToTensor(): PIL 이미지를 PyTorch가 처리하는 C,H,W tensor로 바꿉니다.\n4. T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]): 채널별 평균과 표준편차로 입력 분포를 맞춰 학습을 안정화합니다.\n5. box_cxcywh_to_xyxy(x): DETR의 중심좌표 박스를 시각화 가능한 좌상/우하 좌표 형식으로 변환합니다.\n6. torch.stack(b, dim=1): DETR의 중심좌표 박스를 시각화 가능한 좌상/우하 좌표 형식으로 변환합니다.\n7. box_cxcywh_to_xyxy(out_bbox): DETR의 중심좌표 박스를 시각화 가능한 좌상/우하 좌표 형식으로 변환합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "여러 transform을 지정한 순서대로 적용해야 하므로 사용합니다. 입력 크기 resize에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다."
+        },
+        {
+          "id": "vision-13",
+          "title": "7) 한 장 이미지 추론 및 필터링",
+          "prompt": "### 문제 13. 7) 한 장 이미지 추론 및 필터링\n- 원본 파일/셀: 03_DETR.ipynb / code cell index 17\n- 목적: 목적:** 이미지 1장을 DETR에 입력하여 pred_logits, pred_boxes를 얻고, 신뢰도 기준으로 예측을 선택합니다.\n- 관찰 포인트:\n  - 관찰 포인트\n  - outputs는 dict 형태이며 대표 키는 pred_logits, pred_boxes\n  - pred_logits shape: (B, num_queries, num_classes+1) (+1은 no-object)\n  - pred_boxes shape: (B, num_queries, 4) (정규화된 박스)\n- 출제 포인트:\n  - 모델 결과와 정답을 이용한 학습\n  - 평가 metric 및 예측 후처리\n- 빈칸 기준:\n  - forward pass\n  - confidence filtering",
+          "code": "# [DETR] 한 장 이미지 추론 + 신뢰도 필터링 + 박스 스케일 복원\n# - outputs['pred_logits']: (1, num_queries, num_classes+1) 로짓. 마지막 '+1'은 'no-object' 클래스.\n# - outputs['pred_boxes']: (1, num_queries, 4) 박스 (cx,cy,w,h) 정규화 좌표.\n# - 논문처럼 모든 쿼리가 박스를 내지만, 여기서는 시각화를 위해 높은 confidence만 남깁니다.\n\n# mean-std normalize the input image (batch-size: 1)\nimg = transform(im).unsqueeze(0)  # 전처리 후 배치 차원 추가: (1,3,H,W)\n\nfrom torchinfo import summary\nmodel_summary = summary(model,\n        input_data=img,\n        col_names=[\"input_size\", \"output_size\", \"num_params\"],\n        depth=3)\nprint(model_summary)\n\n# propagate through the model\noutputs = %%BLANK_0%%  # DETR forward → 로짓/박스 예측\n\n# print keys of outputs\nfor key in outputs.keys():\n    # value를 가져와서 shape 출력\n    shape = outputs[key].shape\n    print(f\"Key : {key}\")\n    print(f\"Shape   : {shape}\")\n    print(\"-\" * 30)  # 구분선 추가\n\n# keep only predictions with 0.9+ confidence\nprobas = outputs['pred_logits'].softmax(-1)[0, :, :-1]  # 쿼리별 클래스 확률 계산(no-object 제외): shape=(num_queries,num_classes)\nkeep = %%BLANK_1%%  # 각 쿼리의 max class score가 임계값을 넘는 것만 선택\nprint(f\"keep Shape : {keep.shape}\")\n\n\n# convert boxes from [0; 1] to image scales\nbboxes_scaled = rescale_bboxes(outputs['pred_boxes'][0, keep], im.size)  # 선택된 박스를 픽셀 좌표로 변환\nprint(f\"bboxes_scaled Shape : {bboxes_scaled.shape}\")",
+          "answers": [
+            "model(img)",
+            "probas.max(-1).values > 0.9"
+          ],
+          "explanation": "1. model(img): forward pass에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다.\n2. probas.max(-1).values > 0.9: confidence filtering에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "forward pass에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다. confidence filtering에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다."
+        },
+        {
+          "id": "vision-14",
+          "title": "2) U-Net 모델 구현",
+          "prompt": "## 04_Unet.ipynb\n\n### 문제 14. 2) U-Net 모델 구현\n- 원본 파일/셀: 04_Unet.ipynb / code cell index 6\n- 목적: 목적:** U-Net의 표준 블록을 구현하고, Encoder/Decoder의 연결 구조를 코드로 확인합니다.\n- 관찰 포인트:\n  - 관찰 포인트\n  - DoubleConv(Conv–BN–ReLU 반복)이 feature 추출에 어떻게 쓰이는지\n  - Down path에서 Pooling/Stride로 해상도가 줄어드는 지점\n  - Up path에서 Up-sampling(ConvTranspose2d 또는 bilinear) 이 적용되는 지점\n- 출제 포인트:\n  - 모델 layer/구조의 의미와 동작 원리\n- 빈칸 기준:\n  - Conv2d layer\n  - ReLU activation\n  - Conv2d layer\n  - ReLU activation\n  - max pooling\n  - upsampling layer\n  - skip connection concat\n  - Conv2d layer",
+          "code": "# =========================\n# 3) U-Net 모델 정의\n# =========================\n# 이 섹션의 목표:\n# - U-Net의 \"인코더(Down) → 보틀넥 → 디코더(Up) + Skip Connection\" 구조를\n#   PyTorch 코드로 직접 따라가며 이해합니다.\n#\n# 핵심 아이디어(한 줄):\n# - Down에서 공간 해상도(H,W)는 줄이고 채널(C)은 늘리면서 특징을 추출하고,\n#   Up에서 해상도를 복원하면서 Down 단계의 특징맵을 Skip으로 concat하여\n#   localization(위치 정보)을 되살립니다.\n\nclass DoubleConv(nn.Module):\n    \"\"\"U-Net 기본 블록: (Conv → ReLU) × 2\n\n    - 첫 번째 Conv가 채널을 '중간 채널(mid_channels)'로 바꾸고,\n      두 번째 Conv가 '출력 채널(out_channels)'로 맞춥니다.\n    - 기본값(mid_channels=None)일 때는 mid_channels=out_channels로 두어,\n      (C_in → C_out → C_out) 형태가 됩니다.\n\n    입력/출력 텐서 형태:\n      - 입력:  (B, C_in, H, W)\n      - 출력:  (B, C_out, H, W)  # padding=1 이라 H,W 유지\n    \"\"\"\n    def __init__(self, in_channels: int, out_channels: int, mid_channels: int | None = None):\n        super().__init__()\n\n        # U-Net에서 업샘플 후 concat을 하면 채널이 2배가 되므로,\n        # bilinear 업샘플링을 쓸 때는 mid_channels=in_channels//2 처럼\n        # '중간 채널'을 줄여주는 방식이 흔히 사용됩니다.\n        if mid_channels is None:\n            mid_channels = out_channels\n\n        self.net = nn.Sequential(\n            # 1) (C_in → C_mid)\n            %%BLANK_0%%,\n            %%BLANK_1%%,\n\n            # 2) (C_mid → C_out)\n            %%BLANK_2%%,\n            %%BLANK_3%%,\n        )\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return self.net(x)\n\nclass Down(nn.Module):\n    \"\"\"Downsampling 블록: MaxPool(2)로 해상도 1/2 → DoubleConv\n\n    입력/출력 텐서 형태:\n      - 입력:  (B, C_in,  H,  W)\n      - 출력:  (B, C_out, H/2, W/2)\n    \"\"\"\n    def __init__(self, in_channels: int, out_channels: int):\n        super().__init__()\n        self.pool = %%BLANK_4%%\n        self.conv = DoubleConv(in_channels, out_channels)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        # 1) 해상도 축소\n        x = self.pool(x)           # (B, C_in, H/2, W/2)\n        # 2) 채널 확장 + 특징 추출\n        x = self.conv(x)           # (B, C_out, H/2, W/2)\n        return x\n\n\nclass Up(nn.Module):\n    \"\"\"Upsampling 블록: 업샘플링 → (Skip concat) → DoubleConv\n\n    구현 관점(중요):\n    - in_channels 는 concat 이후 채널 수를 의미합니다.\n      예) x1(디코더) 채널=512, x2(skip) 채널=512 → concat 채널=1024 → in_channels=1024\n\n    - bilinear=True:\n        1) 업샘플은 파라미터 없는 bilinear interpolation으로 수행\n        2) concat 후 DoubleConv에서 mid_channels를 in_channels//2 로 두어\n           채널을 자연스럽게 '절반'으로 줄이는 방식(원 논문/레퍼런스 구현과 동일 계열)\n\n    - bilinear=False:\n        ConvTranspose2d로 업샘플 자체를 학습(파라미터 증가)\n    \"\"\"\n    def __init__(self, in_channels: int, out_channels: int, bilinear: bool = False):\n        super().__init__()\n\n        if bilinear:\n            # (B, C, H/2, W/2) → (B, C, H, W)\n            self.up = nn.Upsample(scale_factor=2, mode=\"bilinear\", align_corners=True)\n\n            # bilinear일 때는 업샘플 후 채널 수(C)가 그대로 유지됩니다.\n            # concat 결과(in_channels)를 DoubleConv로 처리하되,\n            # 첫 conv의 출력(mid_channels)을 in_channels//2로 두어 채널을 줄입니다.\n            self.conv = DoubleConv(in_channels, out_channels, mid_channels=in_channels // 2)\n        else:\n            # (B, C, H/2, W/2) → (B, C/2, H, W)  (deconv가 채널도 절반으로 줄여줌)\n            self.up = %%BLANK_5%%\n            self.conv = DoubleConv(in_channels, out_channels)\n\n    def forward(self, x1: torch.Tensor, x2: torch.Tensor) -> torch.Tensor:\n        # x1: (B, C_dec, H/2, W/2)  / x2: (B, C_skip, H, W)\n\n        # 1) 업샘플링: 해상도를 skip과 맞추기\n        x1 = self.up(x1)  # bilinear: 채널 유지 / deconv: 채널이 절반으로 감소\n\n        # 2) (필요 시) 패딩으로 크기 정렬\n        #    - 홀수 크기 입력 등으로 인해 x1과 x2의 H/W가 1~2 픽셀 정도 다를 수 있습니다.\n        diff_y = x2.size(2) - x1.size(2)\n        diff_x = x2.size(3) - x1.size(3)\n        x1 = F.pad(x1, [diff_x // 2, diff_x - diff_x // 2,  # left, right\n                        diff_y // 2, diff_y - diff_y // 2]) # top, bottom\n\n        # 3) 채널 방향 concat (skip 연결)\n        #    cat dim=1 은 채널(C) 축\n        x = %%BLANK_6%%  # (B, C_skip + C_up, H, W) == (B, in_channels, H, W)\n\n        # 4) conv 블록으로 특징 정제 + 채널 축소\n        return self.conv(x)\n\nclass OutConv(nn.Module):\n    \"\"\"마지막 1x1 conv: 채널을 클래스 수로 매핑\n\n    예)\n      - binary segmentation: n_classes=1 (logits 1채널)\n      - multi-class:         n_classes=K (logits K채널)\n    \"\"\"\n    def __init__(self, in_channels: int, out_channels: int):\n        super().__init__()\n        self.conv = %%BLANK_7%%\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return self.conv(x)\n\n\nclass UNet(nn.Module):\n    \"\"\"U-Net 전체 모델\n\n    전형적인 채널 구성 예:\n      1 → 64 → 128 → 256 → 512 → 1024 (down)\n      1024 → 512 → 256 → 128 → 64 (up)\n    \"\"\"\n    def __init__(self, n_channels: int, n_classes: int, bilinear: bool = False):\n        super().__init__()\n\n        # -------------------------\n        # Encoder (Contracting path)\n        # -------------------------\n        self.inc = DoubleConv(n_channels, 64)   # (B, n_channels, H, W) → (B, 64, H, W)\n        self.down1 = Down(64, 128)              # → (B, 128, H/2, W/2)\n        self.down2 = Down(128, 256)             # → (B, 256, H/4, W/4)\n        self.down3 = Down(256, 512)             # → (B, 512, H/8, W/8)\n\n        # bilinear 업샘플링이면 파라미터/연산을 줄이기 위해 bottleneck 채널을 1024 대신 512로 줄이는 경우가 많음\n        factor = 2 if bilinear else 1\n        self.down4 = Down(512, 1024 // factor)  # → (B, 1024/f, H/16, W/16)\n\n        # -------------------------\n        # Decoder (Expanding path)\n        # -------------------------\n        # Up 블록의 in_channels는 \"concat 후 채널\" 기준으로 설계되어야 합니다.\n        self.up1 = Up(1024, 512 // factor, bilinear)  # (skip=512)와 concat을 고려\n        self.up2 = Up(512, 256 // factor, bilinear)\n        self.up3 = Up(256, 128 // factor, bilinear)\n        self.up4 = Up(128, 64, bilinear)\n\n        # -------------------------\n        # Output head\n        # -------------------------\n        self.outc = OutConv(64, n_classes)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        # -------------------------\n        # Encoder: skip을 위해 각 단계 출력 저장\n        # -------------------------\n        x1 = self.inc(x)       # (B, 64, H, W)\n        x2 = self.down1(x1)    # (B, 128, H/2, W/2)\n        x3 = self.down2(x2)    # (B, 256, H/4, W/4)\n        x4 = self.down3(x3)    # (B, 512, H/8, W/8)\n        x5 = self.down4(x4)    # (B, 1024/f, H/16, W/16)\n\n        # -------------------------\n        # Decoder: 업샘플 + skip concat\n        # -------------------------\n        x = self.up1(x5, x4)   # (B, 512/f, H/8, W/8)\n        x = self.up2(x, x3)    # (B, 256/f, H/4, W/4)\n        x = self.up3(x, x2)    # (B, 128/f, H/2, W/2)\n        x = self.up4(x, x1)    # (B, 64, H, W)\n\n        # -------------------------\n        # 최종 logits 출력\n        # -------------------------\n        logits = self.outc(x)  # (B, n_classes, H, W)\n        return logits\n\n\n# =========================\n# =========================\n# 4) 모델 생성 및 구조 확인\n# =========================\nmodel = UNet(n_channels=1, n_classes=1).to(device)\n\n# -------------------------\n# 4) 모델 구조 확인: print(model) + torchinfo.summary\n# -------------------------\nprint(model)\n\n# torchinfo.summary는 forward를 한 번 실행해 각 레이어의 출력 shape/파라미터 수를 정리해줍니다.\n# - 모델이 학습 모드(train)일 때 BatchNorm/Dropout 등이 있을 수 있으니,\n#   구조 확인 목적에서는 eval()로 두는 것이 안전합니다.\nmodel.eval()\n\ntry:\n    from torchinfo import summary\n\n    # 입력 크기: (B, C, H, W)\n    # - 여기서는 (1, 1, 128, 128) 텐서를 기준으로 요약합니다.\n    # - 다른 해상도로 실험하려면 H,W만 바꾸면 됩니다.\n    _summary = summary(\n        model,\n        input_size=(1, 1, 128, 128),\n        depth=4,\n        device=device,   # cpu/cuda 환경에 맞춰 동일 디바이스에서 실행\n    )\n    print(_summary)\nexcept Exception as e:\n    print(\"[torchinfo.summary] 실행 불가:\", repr(e))\n    print(\"대응:\")\n    print(\"  1) torchinfo 설치 확인: pip install torchinfo\")\n    print(\"  2) 입력 크기/채널 수가 모델 기대와 맞는지 확인\")\n    print(\"  3) 앞선 forward sanity check가 통과하는지 확인\")\n\n# -------------------------\n# 5) Forward sanity check (shape 확인)\n# -------------------------\ndummy = torch.randn(1, 1, 128, 128, device=device)\nwith torch.no_grad():\n    out = model(dummy)\n\nprint(\"Input shape:\", tuple(dummy.shape), \"Output shape:\", tuple(out.shape))",
+          "answers": [
+            "nn.Conv2d(in_channels, mid_channels, kernel_size=3, padding=1, bias=False)",
+            "nn.ReLU(inplace=True)",
+            "nn.Conv2d(mid_channels, out_channels, kernel_size=3, padding=1, bias=False)",
+            "nn.ReLU(inplace=True)",
+            "nn.MaxPool2d(kernel_size=2)",
+            "nn.ConvTranspose2d(in_channels, in_channels // 2, kernel_size=2, stride=2)",
+            "torch.cat([x2, x1], dim=1)",
+            "nn.Conv2d(in_channels, out_channels, kernel_size=1)"
+          ],
+          "explanation": "1. nn.Conv2d(in_channels, mid_channels, kernel_size=3, padding=1, bias=False): 이미지의 공간 패턴을 channel feature로 추출하는 핵심 CNN layer입니다.\n2. nn.ReLU(inplace=True): ReLU activation에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다.\n3. nn.Conv2d(mid_channels, out_channels, kernel_size=3, padding=1, bias=False): 이미지의 공간 패턴을 channel feature로 추출하는 핵심 CNN layer입니다.\n4. nn.ReLU(inplace=True): ReLU activation에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다.\n5. nn.MaxPool2d(kernel_size=2): max pooling에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다.\n6. nn.ConvTranspose2d(in_channels, in_channels // 2, kernel_size=2, stride=2): decoder에서 feature map 해상도를 키우는 upsampling layer입니다.\n7. torch.cat([x2, x1], dim=1): U-Net decoder에서 encoder feature를 이어 붙여 위치 정보를 복원합니다.\n8. nn.Conv2d(in_channels, out_channels, kernel_size=1): 이미지의 공간 패턴을 channel feature로 추출하는 핵심 CNN layer입니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "이미지의 공간 패턴을 channel feature로 추출하는 핵심 CNN layer입니다. ReLU activation에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다."
+        },
+        {
+          "id": "vision-15",
+          "title": "3) 손실 함수 & 옵티마이저 설정",
+          "prompt": "### 문제 15. 3) 손실 함수 & 옵티마이저 설정\n- 원본 파일/셀: 04_Unet.ipynb / code cell index 8\n- 목적: 목적:** Segmentation 학습에 필요한 손실 함수와 최적화 방법을 설정합니다.\n- 관찰 포인트:\n  - 관찰 포인트\n  - Binary segmentation이면 보통 BCEWithLogitsLoss를 많이 사용(로짓 입력 주의)\n  - Multi-class segmentation이면 CrossEntropyLoss(타깃은 class index) 사용\n  - sigmoid/softmax를 언제 적용해야 하는지(loss와의 궁합)\n- 출제 포인트:\n  - 모델 결과와 정답을 이용한 학습\n- 빈칸 기준:\n  - loss 함수 설정\n  - optimizer 설정",
+          "code": "# 손실 함수 및 옵티마이저 설정\ncriterion = %%BLANK_0%%  # Sigmoid + Binary Cross Entropy\noptimizer = %%BLANK_1%%\n\n# (옵션) 학습 스케줄러\n# 20 에포크(Epoch)마다 학습률을 변경, 기존 학습률에 0.5를 곱합\nscheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=20, gamma=0.5)",
+          "answers": [
+            "nn.BCEWithLogitsLoss()",
+            "torch.optim.Adam(model.parameters(), lr=1e-3)"
+          ],
+          "explanation": "1. nn.BCEWithLogitsLoss(): loss 함수 설정에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다.\n2. torch.optim.Adam(model.parameters(), lr=1e-3): optimizer는 gradient를 어떤 규칙과 learning rate로 갱신할지 정합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "loss 함수 설정에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다. optimizer는 gradient를 어떤 규칙과 learning rate로 갱신할지 정합니다."
+        },
+        {
+          "id": "vision-16",
+          "title": "4) 학습 루프",
+          "prompt": "### 문제 16. 4) 학습 루프\n- 원본 파일/셀: 04_Unet.ipynb / code cell index 10\n- 목적: 목적:** 가장 기본적인 형태의 학습/검증 루프를 실행해, loss가 정상적으로 내려가는지 확인합니다.\n- 관찰 포인트:\n  - 관찰 포인트\n  - model.train() / model.eval() 모드 전환\n  - optimizer.zero_grad() → loss.backward() → optimizer.step() 순서\n  - 검증 단계에서 torch.no_grad() 사용 여부\n- 출제 포인트:\n  - 모델 결과와 정답을 이용한 학습\n- 빈칸 기준:\n  - train mode\n  - gradient 초기화\n  - forward pass\n  - loss 계산\n  - backpropagation\n  - parameter update\n  - gradient 비활성화\n  - eval mode",
+          "code": "def train_one_epoch(model, dataloader, optimizer, criterion, device):\n    %%BLANK_0%%\n    running_loss = 0.0\n    for imgs, masks in dataloader:\n        imgs = imgs.to(device)\n        masks = masks.to(device)\n\n        %%BLANK_1%%\n        logits = %%BLANK_2%%\n        loss = %%BLANK_3%%\n        %%BLANK_4%%\n        %%BLANK_5%%\n\n        running_loss += loss.item() * imgs.size(0)\n\n    epoch_loss = running_loss / len(dataloader.dataset)\n    return epoch_loss\n\n\n%%BLANK_6%%\ndef evaluate(model, dataloader, criterion, device):\n    %%BLANK_7%%\n    running_loss = 0.0\n    for imgs, masks in dataloader:\n        imgs = imgs.to(device)\n        masks = masks.to(device)\n\n        logits = model(imgs)\n        loss = criterion(logits, masks)\n        running_loss += loss.item() * imgs.size(0)\n\n    epoch_loss = running_loss / len(dataloader.dataset)\n    return epoch_loss\n\n\nnum_epochs = 10\ntrain_losses = []\nval_losses = []\n\nfor epoch in range(1, num_epochs + 1):\n    train_loss = train_one_epoch(model, train_loader, optimizer, criterion, device)\n    val_loss = evaluate(model, val_loader, criterion, device)\n    scheduler.step()\n\n    train_losses.append(train_loss)\n    val_losses.append(val_loss)\n\n    print(f\"Epoch [{epoch}/{num_epochs}]  train_loss: {train_loss:.4f}  val_loss: {val_loss:.4f}\")",
+          "answers": [
+            "model.train()",
+            "optimizer.zero_grad()",
+            "model(imgs)",
+            "criterion(logits, masks)",
+            "loss.backward()",
+            "optimizer.step()",
+            "@torch.no_grad()",
+            "model.eval()"
+          ],
+          "explanation": "1. model.train(): Dropout/BatchNorm 등을 학습 모드로 전환해 parameter update에 맞게 동작시킵니다.\n2. optimizer.zero_grad(): PyTorch gradient는 누적되므로 새 step 전에 이전 gradient를 초기화합니다.\n3. model(imgs): forward pass에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다.\n4. criterion(logits, masks): 모델 출력과 정답 label/mask를 비교해 학습 신호인 loss를 계산합니다.\n5. loss.backward(): loss를 기준으로 각 parameter의 gradient를 계산합니다.\n6. optimizer.step(): 계산된 gradient를 이용해 모델 parameter를 갱신합니다.\n7. @torch.no_grad(): 평가/시각화에서는 gradient 저장이 필요 없으므로 메모리와 연산을 줄입니다.\n8. model.eval(): 평가/추론에서는 Dropout을 끄고 BatchNorm running statistics를 사용해야 합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "Dropout/BatchNorm 등을 학습 모드로 전환해 parameter update에 맞게 동작시킵니다. PyTorch gradient는 누적되므로 새 step 전에 이전 gradient를 초기화합니다."
+        },
+        {
+          "id": "vision-17",
+          "title": "5) 결과 시각화",
+          "prompt": "",
+          "code": "%%BLANK_0%%\ndef visualize_predictions(model, dataloader, device, num_samples=3):\n    %%BLANK_1%%\n    imgs, masks = next(iter(dataloader))\n    imgs = imgs.to(device)\n    masks = masks.to(device)\n\n    logits = %%BLANK_2%%\n    probs = %%BLANK_3%%\n    preds = (probs > 0.5).float()\n\n    imgs = imgs.cpu().numpy()\n    masks = masks.cpu().numpy()\n    preds = preds.cpu().numpy()\n\n    num_samples = min(num_samples, imgs.shape[0])\n\n    plt.figure(figsize=(9, num_samples * 3))\n    for i in range(num_samples):\n        # 입력\n        plt.subplot(num_samples, 3, 3 * i + 1)\n        plt.imshow(imgs[i, 0], cmap='gray')\n        plt.title('Input')\n        plt.axis('off')\n\n        # GT mask\n        plt.subplot(num_samples, 3, 3 * i + 2)\n        plt.imshow(masks[i, 0], cmap='gray')\n        plt.title('GT Mask')\n        plt.axis('off')\n\n        # Pred mask\n        plt.subplot(num_samples, 3, 3 * i + 3)\n        plt.imshow(preds[i, 0], cmap='gray')\n        plt.title('Pred Mask')\n        plt.axis('off')\n\n    plt.tight_layout()\n    plt.show()\n\n\nvisualize_predictions(model, val_loader, device, num_samples=3)",
+          "answers": [
+            "@torch.no_grad()",
+            "model.eval()",
+            "model(imgs)",
+            "torch.sigmoid(logits)"
+          ],
+          "explanation": "1. @torch.no_grad(): 평가/시각화에서는 gradient 저장이 필요 없으므로 메모리와 연산을 줄입니다.\n2. model.eval(): 평가/추론에서는 Dropout을 끄고 BatchNorm running statistics를 사용해야 합니다.\n3. model(imgs): forward pass에 해당하는 핵심 코드로, 이 위치의 입력/출력 흐름을 결정합니다.\n4. torch.sigmoid(logits): binary segmentation logit을 0~1 foreground 확률로 바꿉니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "평가/시각화에서는 gradient 저장이 필요 없으므로 메모리와 연산을 줄입니다. 평가/추론에서는 Dropout을 끄고 BatchNorm running statistics를 사용해야 합니다."
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "name": "Data",
+      "source": "Data_문제집_코드빈칸.ipynb",
+      "questions": [
+        {
+          "id": "data-1",
+          "title": "Training / Evaluation Loop",
+          "prompt": "## 시계열 예측\n\n### 문제 1. Training / Evaluation Loop\n\n아래는 시계열 예측 모델의 학습 및 평가 루프입니다. device 이동, 마지막 timestep 예측 추출, loss 계산, gradient 초기화/역전파/업데이트, 평가 루프를 완성하세요.",
+          "code": "def train(model, train_loader, test_loader):\n  train_hist = []\n  test_hist = []\n  num_epochs = 10\n  loss_fn = nn.MSELoss(reduction='mean')\n  optimizer = optim.Adam(model.parameters(), lr=1e-3)\n\n  for epoch in range(num_epochs):\n    total_train_loss = 0.0\n    total_test_loss = 0.0\n\n    # train\n    model.train()\n    for batch_x, batch_y in train_loader:\n      batch_x, batch_y = %%BLANK_0%%\n      pred = %%BLANK_1%%\n      loss = %%BLANK_2%%\n\n      optimizer.%%BLANK_3%%\n      loss.%%BLANK_4%%\n      optimizer.%%BLANK_5%%\n\n      total_train_loss += loss.item()\n\n    avg_loss = total_train_loss / len(train_loader)\n    train_hist.append(avg_loss)\n\n    # evaluate\n    model.eval()\n    with torch.no_grad():\n      for test_x, test_y in test_loader:\n        test_x, test_y = %%BLANK_6%%\n        test_pred = %%BLANK_7%%\n        test_loss = %%BLANK_8%%\n        total_test_loss += test_loss.item()\n\n    avg_test_loss = total_test_loss / len(test_loader)\n    test_hist.append(avg_test_loss)\n\n    print(f'Epoch {epoch + 1:2d}/{num_epochs} - Training Loss: {avg_loss:.4f}, Test Loss: {avg_test_loss:.4f}')\n\n  x = np.linspace(1, num_epochs, num_epochs)\n  plt.plot(x, train_hist, scalex=True, label=\"Training loss\")\n  plt.plot(x, test_hist, label=\"Test loss\")\n  plt.legend()",
+          "answers": [
+            "batch_x.to(device), batch_y.to(device)",
+            "model(batch_x)[:, -1, 0]",
+            "loss_fn(pred, batch_y)",
+            "zero_grad()",
+            "backward()",
+            "step()",
+            "test_x.to(device), test_y.to(device)",
+            "model(test_x)[:, -1, 0]",
+            "loss_fn(test_pred, test_y)"
+          ],
+          "explanation": "1. 입력과 정답 텐서를 모델이 올라간 device로 옮겨야 같은 장치에서 연산할 수 있습니다.\n2. 모델 출력이 [batch, sequence, feature] 형태이므로 마지막 timestep의 첫 번째 feature를 예측값으로 사용합니다.\n3. 정의된 MSE loss 함수에 예측값과 실제 정답을 넣어 학습 손실을 계산합니다.\n4. PyTorch는 gradient가 누적되므로 매 batch마다 이전 gradient를 먼저 초기화합니다.\n5. 현재 loss를 기준으로 각 파라미터의 gradient를 계산합니다.\n6. optimizer가 계산된 gradient를 사용해 모델 파라미터를 갱신합니다.\n7. 평가 시에도 입력과 정답을 모델과 같은 device로 옮겨야 합니다.\n8. 테스트 출력에서도 학습 때와 동일하게 마지막 timestep 값을 예측 결과로 사용합니다.\n9. 테스트 예측값과 정답 사이의 손실을 계산해 평가 loss를 누적합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "입력과 정답 텐서를 모델이 올라간 device로 옮겨야 같은 장치에서 연산할 수 있습니다. 모델 출력이 [batch, sequence, feature] 형태이므로 마지막 timestep의 첫 번째 feature를 예측값으로 사용합니다."
+        },
+        {
+          "id": "data-2",
+          "title": "Test Metric",
+          "prompt": "### 문제 2. Test Metric\n\n테스트 데이터에서 예측값을 만든 뒤 RMSE와 MAPE를 계산하는 함수입니다. metric 함수의 입력 순서를 완성하세요.",
+          "code": "def test(model, X_test, y_test):\n  model.eval()\n  with torch.no_grad():\n    X_test = X_test.to(device)\n    y_hat = model(X_test)\n    test_predictions = y_hat[:, -1, 0]\n\n  test_predictions = test_predictions.cpu().numpy()\n  y_test = y_test.cpu().numpy()\n\n  rmse = root_mean_squared_error(%%BLANK_0%%, %%BLANK_1%%)\n  mape = mean_absolute_percentage_error(%%BLANK_2%%, %%BLANK_3%%)\n\n  return rmse, mape",
+          "answers": [
+            "y_test",
+            "test_predictions",
+            "y_test",
+            "test_predictions"
+          ],
+          "explanation": "1. RMSE는 실제값을 먼저, 예측값을 나중에 넣어 오차의 크기를 계산합니다.\n2. MAPE도 실제값 기준으로 예측값의 상대 오차를 계산하므로 같은 순서를 사용합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "RMSE는 실제값을 먼저, 예측값을 나중에 넣어 오차의 크기를 계산합니다. MAPE도 실제값 기준으로 예측값의 상대 오차를 계산하므로 같은 순서를 사용합니다."
+        },
+        {
+          "id": "data-3",
+          "title": "Conv1D Model",
+          "prompt": "### 문제 3. Conv1D Model\n\n시계열 입력을 Conv1D로 처리하는 모델입니다. Conv1d의 채널 수와 Linear 입력 차원을 완성하세요.",
+          "code": "class Conv1DModel(nn.Module):\n  def __init__(self, input_size, hidden_size):\n    super(Conv1DModel, self).__init__()\n    self.conv1d = nn.Conv1d(in_channels=%%BLANK_0%%,\n                            out_channels=%%BLANK_1%%,\n                            kernel_size=2, stride=1)\n    self.fc = nn.Linear(%%BLANK_2%%, 1)\n\n  def forward(self, x):\n    x = x.transpose(1, 2)\n    x = self.conv1d(x)\n    x = x.transpose(1, 2)\n    return self.fc(x)",
+          "answers": [
+            "input_size",
+            "hidden_size",
+            "hidden_size"
+          ],
+          "explanation": "1. Conv1d의 in_channels는 입력 feature 수와 일치해야 합니다.\n2. Conv1d가 만들어낼 출력 채널 수를 hidden_size로 설정합니다.\n3. Conv1d 출력의 feature 차원이 hidden_size이므로 Linear의 입력 차원도 hidden_size입니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "Conv1d의 in_channels는 입력 feature 수와 일치해야 합니다."
+        },
+        {
+          "id": "data-4",
+          "title": "RNN Model",
+          "prompt": "해설\n\nPyTorch Conv1d는 [batch, channel, sequence] 형식을 기대하므로 입력을 transpose합니다. 입력 feature 수가 in_channels이고, convolution 출력 채널 수가 hidden_size이므로 Linear의 입력 차원도 hidden_size입니다.\n\n### 문제 4. RNN Model\n\n기본 RNN 기반 시계열 예측 모델입니다. RNN 계층 정의와 forward 출력을 완성하세요.",
+          "code": "class RNNModel(nn.Module):\n  def __init__(self, input_size, hidden_size, num_layers):\n      super(RNNModel, self).__init__()\n      self.rnn = nn.RNN(%%BLANK_0%%, %%BLANK_1%%, %%BLANK_2%%, batch_first=True)\n      self.fc = nn.Linear(%%BLANK_3%%, 1)\n\n  def forward(self, x):\n      %%BLANK_4%%\n      %%BLANK_5%%",
+          "answers": [
+            "input_size",
+            "hidden_size",
+            "num_layers",
+            "hidden_size",
+            "out, _ = self.rnn(x)",
+            "return self.fc(out)"
+          ],
+          "explanation": "1. RNN 계층에는 입력 feature 차원, hidden 차원, layer 수가 순서대로 들어갑니다.\n2. RNN 출력의 마지막 차원이 hidden_size이므로 Linear 입력 차원도 hidden_size입니다.\n3. RNN은 전체 timestep 출력 out과 마지막 hidden state를 반환하며, 여기서는 out만 사용합니다.\n4. 각 timestep의 hidden representation을 FC 계층에 통과시켜 예측값 sequence를 만듭니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "RNN 계층에는 입력 feature 차원, hidden 차원, layer 수가 순서대로 들어갑니다. RNN은 전체 timestep 출력 out과 마지막 hidden state를 반환하며, 여기서는 out만 사용합니다."
+        },
+        {
+          "id": "data-5",
+          "title": "Encoder-Decoder RNN",
+          "prompt": "해설\n\nRNN은 입력 차원, hidden 차원, layer 수를 받아 sequence를 처리합니다. batch_first=True이므로 입력은 [batch, sequence, feature] 형태이며, 각 timestep의 hidden 출력 out을 Linear 계층으로 예측값에 매핑합니다.\n\n### 문제 5. Encoder-Decoder RNN\n\n멀티스텝 예측용 Encoder-Decoder RNN입니다. Encoder의 hidden state 반환과 Decoder의 다음 값 생성 흐름을 완성하세요.",
+          "code": "class EncoderRNN(nn.Module):\n  def __init__(self, input_size, hidden_size, num_layers):\n    super(EncoderRNN, self).__init__()\n    self.rnn = nn.RNN(input_size, hidden_size, num_layers, batch_first=True)\n\n  def forward(self, x):\n    %%BLANK_0%%\n    %%BLANK_1%%\n\nclass DecoderRNN(nn.Module):\n  def __init__(self, input_size, hidden_size, num_layers):\n    super(DecoderRNN, self).__init__()\n    self.rnn = nn.RNN(input_size, hidden_size, num_layers, batch_first=True)\n    self.fc = nn.Linear(hidden_size, input_size)\n\n  def forward(self, x, h):\n    %%BLANK_2%%\n    %%BLANK_3%%\n    %%BLANK_4%%\n\nclass RNNRNN(nn.Module):\n  def __init__(self, input_size, hidden_size, num_layers):\n    super(RNNRNN, self).__init__()\n    self.encoder = EncoderRNN(input_size, hidden_size, num_layers)\n    self.decoder = DecoderRNN(input_size, hidden_size, num_layers)\n\n  def forward(self, source, target_len):\n    h = self.encoder(source)\n    predictions = []\n    input = source[:, -1, :].unsqueeze(1)\n    for t in range(target_len):\n      out, h = self.decoder(input, h)\n      predictions.append(out.squeeze(1))\n      input = out\n    outputs = torch.stack(predictions, dim=1)\n    return outputs",
+          "answers": [
+            "_, h = self.rnn(x)",
+            "return h",
+            "out, h = self.rnn(x, h)",
+            "out = self.fc(out)",
+            "return out, h"
+          ],
+          "explanation": "1. Encoder는 전체 입력 sequence를 읽고 마지막 hidden state h를 얻습니다.\n2. Decoder의 초기 hidden state로 쓰기 위해 h만 반환합니다.\n3. Decoder는 현재 입력 x와 이전 hidden state h를 함께 받아 다음 출력을 계산합니다.\n4. RNN hidden 출력을 실제 예측 feature 차원으로 변환합니다.\n5. 다음 timestep 예측값과 갱신된 hidden state를 함께 반환해야 반복 디코딩이 가능합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "Encoder는 전체 입력 sequence를 읽고 마지막 hidden state h를 얻습니다. Decoder의 초기 hidden state로 쓰기 위해 h만 반환합니다."
+        },
+        {
+          "id": "data-6",
+          "title": "NGCF Layer",
+          "prompt": "## 추천 시스템\n\n### 문제 6. NGCF Layer\n\nNGCF의 message passing layer입니다. degree 기반 정규화, 사용자-아이템 메시지 계산, 아이템 노드 집계 및 self-connection을 완성하세요.",
+          "code": "class NGCFLayer(nn.Module):\n    def __init__(self, input_dim, output_dim, dropout=0.1):\n        super().__init__()\n        self.W1 = nn.Linear(input_dim, output_dim)\n        self.W2 = nn.Linear(input_dim, output_dim)\n        self.leaky_relu = nn.LeakyReLU(0.2)\n\n    def forward(self, edge_index, node_features, user_num, item_num):\n        src, dst = edge_index\n\n        deg = torch.zeros(node_features.size(0), device=node_features.device)\n        deg.index_add_(0, src, torch.ones_like(src, dtype=torch.float))\n        deg.index_add_(0, dst, torch.ones_like(dst, dtype=torch.float))\n\n        norm = %%BLANK_0%%\n\n        src_feat = node_features[src]\n        dst_feat = node_features[dst]\n\n        edge_messages_for_src = self.W1(dst_feat) + self.W2(src_feat * dst_feat)\n        edge_messages_for_src *= norm.unsqueeze(1)\n\n        edge_messages_for_dst = %%BLANK_1%%\n        edge_messages_for_dst *= %%BLANK_2%%\n\n        aggregated_messages = torch.zeros_like(node_features)\n\n        aggregated_messages.index_add(0, src, edge_messages_for_src)\n        aggregated_messages[:user_num] += self.W1(node_features[:user_num])\n\n        %%BLANK_3%%\n        %%BLANK_4%%\n\n        aggregated_features = self.leaky_relu(aggregated_messages)\n        return aggregated_features",
+          "answers": [
+            "1.0 / torch.sqrt(deg[src] * deg[dst])",
+            "self.W1(src_feat) + self.W2(src_feat * dst_feat)",
+            "norm.unsqueeze(1)",
+            "aggregated_messages.index_add_(0, dst, edge_messages_for_dst)",
+            "aggregated_messages[user_num:] += self.W1(node_features[user_num:])"
+          ],
+          "explanation": "1. edge 양 끝 노드의 degree를 이용해 연결 수가 많은 노드의 영향력을 정규화합니다.\n2. 아이템 노드가 사용자 노드로부터 받는 메시지는 이웃 표현과 사용자-아이템 상호작용 항을 함께 사용합니다.\n3. edge별 정규화 스칼라를 feature 차원에 broadcast하기 위해 차원을 하나 늘립니다.\n4. 같은 아이템 노드로 들어오는 여러 사용자 메시지를 dst 인덱스 기준으로 누적합니다.\n5. 아이템 노드 자기 자신의 표현도 self-connection 메시지로 더합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "edge 양 끝 노드의 degree를 이용해 연결 수가 많은 노드의 영향력을 정규화합니다. 아이템 노드가 사용자 노드로부터 받는 메시지는 이웃 표현과 사용자-아이템 상호작용 항을 함께 사용합니다."
+        },
+        {
+          "id": "data-7",
+          "title": "NGCF Model",
+          "prompt": "해설\n\nNGCF는 사용자와 아이템을 bipartite graph의 노드로 보고 edge를 따라 메시지를 전달합니다. degree 정규화로 노드 연결 수 차이를 보정하고, W1 이웃 표현과 W2 상호작용 항을 합쳐 메시지를 만듭니다. 이후 같은 노드로 들어오는 메시지를 index_add로 집계하고 self-connection을 더합니다.\n\n### 문제 7. NGCF Model\n\nNGCF 전체 모델의 forward입니다. 초기 embedding에서 layer를 순차 적용하고, layer별 representation을 concat한 뒤 user/item feature로 분리하세요.",
+          "code": "class NGCF(nn.Module):\n    def __init__(self, num_users, num_items, embedding_dim, layer_dims, dropout=0.1):\n        super().__init__()\n        self.num_users = num_users\n        self.num_items = num_items\n        self.embedding_dim = embedding_dim\n\n        self.node_embeddings = nn.Embedding(self.num_users + self.num_items, self.embedding_dim)\n        nn.init.xavier_uniform_(self.node_embeddings.weight)\n\n        self.layers = nn.ModuleList([\n            NGCFLayer(input_dim=(embedding_dim if i == 0 else layer_dims[i - 1]),\n                      output_dim=layer_dims[i], dropout=dropout)\n            for i in range(len(layer_dims))\n        ])\n\n    def forward(self, edge_index):\n        node_features = self.node_embeddings.weight\n        layer_outputs = [node_features]\n        for layer in self.layers:\n            node_features = %%BLANK_0%%\n            layer_outputs.append(node_features)\n\n        final_features = %%BLANK_1%%\n        user_features = %%BLANK_2%%\n        item_features = %%BLANK_3%%\n        return user_features, item_features",
+          "answers": [
+            "layer(edge_index, node_features, self.num_users, self.num_items)",
+            "torch.concat(layer_outputs, dim=-1)",
+            "final_features[:self.num_users]",
+            "final_features[self.num_users:]"
+          ],
+          "explanation": "1. 현재 node feature를 NGCF layer에 넣어 다음 layer의 representation을 계산합니다.\n2. 초기 embedding과 각 layer 출력을 feature 차원으로 이어 붙여 최종 표현을 만듭니다.\n3. 노드 배열의 앞부분은 사용자 노드이므로 사용자 feature로 분리합니다.\n4. 사용자 노드 이후의 나머지 부분은 아이템 노드 feature입니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "현재 node feature를 NGCF layer에 넣어 다음 layer의 representation을 계산합니다. 초기 embedding과 각 layer 출력을 feature 차원으로 이어 붙여 최종 표현을 만듭니다."
+        },
+        {
+          "id": "data-8",
+          "title": "NCF Model / Training / Metrics",
+          "prompt": "해설\n\nNGCF는 초기 embedding뿐 아니라 각 graph convolution layer의 출력을 모두 활용합니다. concat된 final_features에서 앞쪽 num_users개는 사용자 표현, 그 뒤는 아이템 표현입니다.\n\n### 문제 8. NCF Model / Training / Metrics\n\nNCF의 embedding 결합, 학습 설정, Recall@K/Precision@K 계산 흐름입니다. 원본 코드 흐름에 맞게 빈칸을 완성하세요.",
+          "code": "class Neural_Collaborative_Filtering(nn.Module):\n  def __init__(self, n_users, n_movies):\n    super().__init__()\n    self.user_embedding = nn.Embedding(n_users, 32)\n    self.movie_embedding = nn.Embedding(n_movies, 32)\n\n    self.fc1 = nn.Linear(64, 32)\n    self.relu = nn.ReLU()\n    self.fc2 = nn.Linear(32, 1)\n\n  def forward(self, users, movies, ratings=None):\n    user_embedding = self.user_embedding(users)\n    movie_embedding = self.movie_embedding(movies)\n    input_embedding = %%BLANK_0%%\n\n    hidden_feature = self.fc1(input_embedding)\n    hidden_feature = self.relu(hidden_feature)\n    output = self.fc2(hidden_feature)\n    return output\n\noptimizer = %%BLANK_1%%\nloss_func = %%BLANK_2%%\n\nk = 10\nthreshold = 3.5\n\nfor user_id, user_ratings in user_est_true.items():\n  user_ratings.sort(key=lambda x: x[0], reverse=True)\n  n_real_relevant = sum((true_r >= threshold) for (_, true_r) in user_ratings)\n  recommended_k = user_ratings[:k]\n  n_real_relevant_in_top_k = sum((true_r >= threshold) for (est, true_r) in recommended_k)\n\n  precisions[user_id] = n_real_relevant_in_top_k / %%BLANK_3%%\n  if n_real_relevant:\n    recalls[user_id] = n_real_relevant_in_top_k / %%BLANK_4%%\n  else:\n    recalls[user_id] = 0",
+          "answers": [
+            "torch.cat([user_embedding, movie_embedding], dim=1)",
+            "torch.optim.Adam(model.parameters(), lr=0.001)",
+            "nn.MSELoss(reduction='mean')",
+            "k",
+            "n_real_relevant"
+          ],
+          "explanation": "1. NCF는 사용자 embedding과 아이템 embedding을 결합한 벡터를 MLP 입력으로 사용합니다.\n2. Adam optimizer가 embedding과 MLP 파라미터를 함께 업데이트하도록 설정합니다.\n3. 평점 예측은 회귀 문제이므로 예측 평점과 실제 평점의 평균제곱오차를 사용합니다.\n4. Precision@K는 추천한 K개 중 실제 relevant item의 비율이므로 분모가 K입니다.\n5. Recall@K는 전체 relevant item 중 top-K에 포함된 비율이므로 분모가 실제 relevant item 수입니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "NCF는 사용자 embedding과 아이템 embedding을 결합한 벡터를 MLP 입력으로 사용합니다. Adam optimizer가 embedding과 MLP 파라미터를 함께 업데이트하도록 설정합니다."
+        }
+      ]
+    },
+    {
+      "id": "rag",
+      "name": "RAG",
+      "source": "RAG_문제집_코드빈칸.ipynb",
+      "questions": [
+        {
+          "id": "rag-1",
+          "title": "Document Loading / Indexing / Query Engine",
+          "prompt": "## LlamaIndex 기반 RAG\n\n### 문제 1. Document Loading / Indexing / Query Engine\n\nLlamaIndex에서 문서를 읽고 vector index를 만든 뒤 query engine으로 질의하는 기본 RAG 흐름입니다. RAG 구성 요소의 순서에 맞게 빈칸을 완성하세요.",
+          "code": "from llama_index.core import VectorStoreIndex, SimpleDirectoryReader\n\ndocuments = %%BLANK_0%%\n\nindex = %%BLANK_1%%\n\nquery_engine = %%BLANK_2%%\n\nresponse = %%BLANK_3%%\nprint(response)",
+          "answers": [
+            "SimpleDirectoryReader(\"data\").load_data()",
+            "VectorStoreIndex.from_documents(documents)",
+            "index.as_query_engine()",
+            "query_engine.query(\"What is the first programs the author tried writing?\")"
+          ],
+          "explanation": "1. data 폴더의 파일을 LlamaIndex Document 객체 목록으로 읽어옵니다.\n2. 문서를 embedding 기반 vector index로 변환해 검색 가능한 구조를 만듭니다.\n3. index를 검색과 응답 생성을 함께 수행하는 query engine으로 바꿉니다.\n4. 질문을 query engine에 전달하면 관련 문서를 검색하고 답변을 생성합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "data 폴더의 파일을 LlamaIndex Document 객체 목록으로 읽어옵니다. 문서를 embedding 기반 vector index로 변환해 검색 가능한 구조를 만듭니다."
+        },
+        {
+          "id": "rag-2",
+          "title": "Chunking With SentenceSplitter",
+          "prompt": "전체 해설\n\nRAG의 기본 흐름은 문서 로딩, 인덱싱, 검색, 응답 생성입니다. SimpleDirectoryReader가 데이터를 Document로 만들고, VectorStoreIndex가 검색 가능한 벡터 인덱스를 구성하며, query_engine이 retrieval과 generation을 연결합니다.\n\n### 문제 2. Chunking With SentenceSplitter\n\n문서를 chunk로 나누고 chunk 크기와 overlap을 조절해 index를 만드는 코드입니다. chunking과 transformation 적용 부분을 완성하세요.",
+          "code": "from llama_index.core.node_parser import SentenceSplitter\nfrom llama_index.core import VectorStoreIndex\n\nparser = %%BLANK_0%%\nnodes = %%BLANK_1%%\n\ntext_splitter = %%BLANK_2%%\nindex = %%BLANK_3%%",
+          "answers": [
+            "SentenceSplitter(chunk_size=1024, chunk_overlap=200)",
+            "parser.get_nodes_from_documents(documents)",
+            "SentenceSplitter(chunk_size=200, chunk_overlap=50)",
+            "VectorStoreIndex.from_documents(documents=documents, transformations=[text_splitter])"
+          ],
+          "explanation": "1. 큰 chunk와 overlap을 사용해 문맥을 비교적 넓게 유지하며 문서를 나눕니다.\n2. Document 객체들을 실제 검색 단위인 node/chunk 목록으로 변환합니다.\n3. 더 짧은 chunk 설정을 만들어 retrieval 단위를 세밀하게 조절합니다.\n4. 인덱스 생성 시 transformation으로 splitter를 넘겨 chunking이 적용된 index를 만듭니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "큰 chunk와 overlap을 사용해 문맥을 비교적 넓게 유지하며 문서를 나눕니다. Document 객체들을 실제 검색 단위인 node/chunk 목록으로 변환합니다."
+        },
+        {
+          "id": "rag-3",
+          "title": "Retriever And Context Prompt",
+          "prompt": "전체 해설\n\nRAG에서 chunk_size와 chunk_overlap은 검색 품질에 직접 영향을 줍니다. chunk가 너무 크면 불필요한 문맥이 섞이고, 너무 작으면 답변에 필요한 정보가 끊길 수 있습니다.\n\n### 문제 3. Retriever And Context Prompt\n\nquery engine이 자동으로 처리하던 retrieval과 generation을 분리해 보는 코드입니다. 검색 결과를 context로 묶어 LLM에 전달하는 부분을 완성하세요.",
+          "code": "retriever = %%BLANK_0%%\n\nret_passages = %%BLANK_1%%\n\nret_context = \"\"\nfor ret_result in ret_passages:\n  ret_context += %%BLANK_2%%\n\nquestion = f\"\"\"Context information is below.\n---------------------\n{ret_context}\n---------------------\nGiven the context information and not prior knowledge,\nanswer the query and the reasons of answer.\nQuery: Who is the author?\nAnswer:\n\"\"\"\n\nprint(%%BLANK_3%%)",
+          "answers": [
+            "index.as_retriever()",
+            "retriever.retrieve(\"Who is the author?\")",
+            "ret_result.text",
+            "generate_answer(question)"
+          ],
+          "explanation": "1. index에서 검색 기능만 분리한 retriever 객체를 만듭니다.\n2. 질문과 유사한 node/chunk들을 검색합니다.\n3. 검색된 passage의 실제 텍스트를 context 문자열에 누적합니다.\n4. 검색 context가 포함된 prompt를 LLM에 전달해 최종 답변을 생성합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "index에서 검색 기능만 분리한 retriever 객체를 만듭니다. 질문과 유사한 node/chunk들을 검색합니다."
+        },
+        {
+          "id": "rag-4",
+          "title": "Custom Query Engine",
+          "prompt": "전체 해설\n\nRAG는 retrieve와 generate가 결합된 구조입니다. 검색된 passage를 prompt에 넣으면 LLM이 사전지식이 아니라 제공된 context를 근거로 답하도록 유도할 수 있습니다.\n\n### 문제 4. Custom Query Engine\n\nLlamaIndex의 CustomQueryEngine으로 retriever와 synthesizer를 직접 연결하는 코드입니다. custom_query에서 검색과 합성을 수행하는 부분을 완성하세요.",
+          "code": "from llama_index.core.query_engine import CustomQueryEngine\nfrom llama_index.core.retrievers import BaseRetriever\nfrom llama_index.core.response_synthesizers import BaseSynthesizer\nfrom llama_index.core import get_response_synthesizer\n\nclass StandardQueryEngine(CustomQueryEngine):\n    retriever: BaseRetriever\n    response_synthesizer: BaseSynthesizer\n\n    def custom_query(self, query_str: str):\n        nodes = %%BLANK_0%%\n        response_obj = %%BLANK_1%%\n        return response_obj\n\nretriever = %%BLANK_2%%\nsynthesizer = %%BLANK_3%%\nquery_engine = StandardQueryEngine(\n    retriever=retriever,\n    response_synthesizer=synthesizer,\n)",
+          "answers": [
+            "self.retriever.retrieve(query_str)",
+            "self.response_synthesizer.synthesize(query_str, nodes)",
+            "index.as_retriever()",
+            "get_response_synthesizer(response_mode=\"compact\")"
+          ],
+          "explanation": "1. 입력 질문에 대해 관련 node를 검색합니다.\n2. 검색된 node들을 질문과 함께 합성해 최종 응답 객체를 만듭니다.\n3. vector index에서 retriever를 가져옵니다.\n4. 검색 결과를 compact 방식으로 합성하는 response synthesizer를 생성합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "입력 질문에 대해 관련 node를 검색합니다. 검색된 node들을 질문과 함께 합성해 최종 응답 객체를 만듭니다."
+        },
+        {
+          "id": "rag-5",
+          "title": "RAG Class Structure",
+          "prompt": "## From-Scratch RAG\n\n### 문제 5. RAG Class Structure\n\n검색 단계와 생성 단계를 직접 구현한 RAG 클래스입니다. retrieve, generate_response, query의 연결 흐름을 완성하세요.",
+          "code": "class RAG_from_scratch:\n    def retrieve(self, query: str) -> list:\n        results = %%BLANK_0%%\n        return results\n\n    def generate_response(self, query: str, context_str: list) -> str:\n        completion = oai_client.chat.completions.create(\n            model=\"gpt-3.5-turbo\",\n            temperature=0,\n            messages=[\n                {\n                    \"role\": \"user\",\n                    \"content\": f\"We have provided context information below.\\n\"\n                               f\"---------------------\\n\"\n                               f\"{context_str}\"\n                               f\"\\n---------------------\\n\"\n                               f\"Given this information, please answer the question: {query}\",\n                }\n            ],\n        ).choices[0].message.content\n        return completion\n\n    def query(self, query: str) -> str:\n        context_str = %%BLANK_1%%\n        completion = %%BLANK_2%%\n        return completion",
+          "answers": [
+            "query_engine.query(query)",
+            "self.retrieve(query)",
+            "self.generate_response(query, context_str)"
+          ],
+          "explanation": "1. 질문을 기존 query_engine에 넣어 관련 context를 검색 또는 생성 결과 형태로 가져옵니다.\n2. query 메서드에서 먼저 검색 단계를 호출해 context를 얻습니다.\n3. 검색된 context와 원 질문을 generation 단계에 넘겨 최종 답변을 만듭니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "질문을 기존 query_engine에 넣어 관련 context를 검색 또는 생성 결과 형태로 가져옵니다. query 메서드에서 먼저 검색 단계를 호출해 context를 얻습니다."
+        },
+        {
+          "id": "rag-6",
+          "title": "HTML Parsing And Chunk Extraction",
+          "prompt": "## CRAG 데이터 전처리와 Retrieval\n\n### 문제 6. HTML Parsing And Chunk Extraction\n\nCRAG search_results의 HTML에서 텍스트를 추출하고 sentence 단위 chunk로 나누는 전처리 코드입니다. RAG 입력 데이터 구성 흐름에 맞게 빈칸을 완성하세요.",
+          "code": "from bs4 import BeautifulSoup\nfrom blingfire import text_to_sentences_and_offsets\n\ndef parse_htmls(search_results):\n    all_documents = []\n    for html_text in search_results:\n        soup = %%BLANK_0%%\n        text = %%BLANK_1%%\n        all_documents.append(text)\n    return all_documents\n\ndef extract_chunks(all_documents):\n    all_chunks = []\n    for document in all_documents:\n        if not document:\n            all_chunks.append(\"\")\n        else:\n            _, offsets = %%BLANK_2%%\n            for start, end in offsets:\n                chunk = %%BLANK_3%%\n                all_chunks.append(chunk)\n    return all_chunks",
+          "answers": [
+            "BeautifulSoup(html_text[\"page_result\"], features=\"lxml\")",
+            "soup.get_text(\" \", strip=True)",
+            "text_to_sentences_and_offsets(document)",
+            "document[start:end][:MAX_CONTEXT_SENTENCE_LENGTH]"
+          ],
+          "explanation": "1. search result 안의 HTML 문자열을 BeautifulSoup으로 파싱합니다.\n2. HTML 태그를 제거하고 공백 기준의 순수 텍스트를 추출합니다.\n3. 문서 텍스트에서 문장 단위 offset을 추출합니다.\n4. 각 문장 offset을 이용해 chunk를 만들고 최대 길이를 제한합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "search result 안의 HTML 문자열을 BeautifulSoup으로 파싱합니다. HTML 태그를 제거하고 공백 기준의 순수 텍스트를 추출합니다."
+        },
+        {
+          "id": "rag-7",
+          "title": "Embedding Retriever From Scratch",
+          "prompt": "전체 해설\n\nRAG는 검색 가능한 텍스트 단위가 필요합니다. HTML 원문을 그대로 쓰지 않고 텍스트를 뽑은 뒤 문장 또는 chunk 단위로 나누어야 embedding/retrieval에 사용할 수 있습니다.\n\n### 문제 7. Embedding Retriever From Scratch\n\nOpenAI embedding과 cosine similarity로 top-k chunk를 검색하는 retriever입니다. embedding 생성, query embedding, similarity 계산, top-k 선택을 완성하세요.",
+          "code": "class BaseRetriever:\n    def __init__(self):\n        self.client = openai.OpenAI(api_key=os.environ[\"OPENAI_API_KEY\"])\n\n    def embed_text(self, texts):\n        if isinstance(texts, str):\n            texts = [texts]\n\n        response = self.client.embeddings.create(\n            model=\"text-embedding-3-small\",\n            input=texts,\n        )\n        embeddings = %%BLANK_0%%\n        return np.array(embeddings)\n\n    def retrieve(self, query, search_results, topk):\n        all_documents = parse_htmls(search_results)\n        all_chunks = extract_chunks(all_documents)\n\n        all_embeddings = %%BLANK_1%%\n        query_embedding = %%BLANK_2%%\n\n        cosine_scores = %%BLANK_3%%\n        top_k_indices = %%BLANK_4%%\n        top_k_chunks = %%BLANK_5%%\n\n        return top_k_chunks",
+          "answers": [
+            "[np.array(item.embedding) for item in response.data]",
+            "self.embed_text(all_chunks)",
+            "self.embed_text(query)[0]",
+            "np.dot(all_embeddings, query_embedding) / (np.linalg.norm(all_embeddings, axis=1) * np.linalg.norm(query_embedding))",
+            "(-cosine_scores).argsort()[:topk]",
+            "np.array(all_chunks)[top_k_indices]"
+          ],
+          "explanation": "1. embedding API 응답에서 각 입력 텍스트의 embedding 벡터를 꺼냅니다.\n2. 검색 대상 chunk들을 embedding 벡터로 변환합니다.\n3. 질문도 같은 embedding 공간의 벡터로 변환합니다.\n4. chunk embedding과 query embedding 사이의 cosine similarity를 계산합니다.\n5. 유사도가 높은 순서대로 정렬해 상위 top-k 인덱스를 선택합니다.\n6. 선택된 인덱스에 해당하는 chunk 텍스트를 반환합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "embedding API 응답에서 각 입력 텍스트의 embedding 벡터를 꺼냅니다. 검색 대상 chunk들을 embedding 벡터로 변환합니다."
+        },
+        {
+          "id": "rag-8",
+          "title": "Reader Prompt And RAG Inference",
+          "prompt": "전체 해설\n\nvector retrieval은 query와 문서 chunk를 같은 embedding 공간에 놓고 유사도를 계산하는 방식입니다. cosine similarity가 높을수록 질문과 의미적으로 가까운 chunk로 볼 수 있습니다.\n\n### 문제 8. Reader Prompt And RAG Inference\n\n검색된 chunk를 references로 prompt에 넣고 답변을 생성하는 Reader와, retriever/reader를 결합한 RAG 클래스입니다. 빈칸을 완성하세요.",
+          "code": "class Reader:\n  def generate_response(self, query: str, top_k_chunks: list) -> str:\n      llm_input = %%BLANK_0%%\n      completion = oai_client.chat.completions.create(\n          model=\"gpt-3.5-turbo\",\n          temperature=0,\n          messages=llm_input,\n      ).choices[0].message.content\n      return completion\n\n  def prompt_generator(self, query, top_k_chunks):\n      references = \"\"\n      if len(top_k_chunks) > 0:\n          references += \"# References \\n\"\n          for chunk_id, chunk in enumerate(top_k_chunks):\n              references += %%BLANK_1%%\n\n      references = %%BLANK_2%%\n      user_message = f\"{references}\\n------\\n\\n\"\n      user_message += \"Using only the references listed above, answer the following question: \\n\"\n      user_message += f\"Question: {query}\\n\"\n\n      llm_input = [\n        {\"role\": \"system\", \"content\": self.system_prompt},\n        {\"role\": \"user\", \"content\": user_message},\n      ]\n      return llm_input\n\nclass RAG:\n    def __init__(self):\n        self.retriever = LlamaIndexRetriever()\n        self.reader = Reader()\n\n    def inference(self, query, search_results, topk):\n        retrieved_results = %%BLANK_3%%\n        answer = %%BLANK_4%%\n        return answer, retrieved_results",
+          "answers": [
+            "self.prompt_generator(query, top_k_chunks)",
+            "f\"- {chunk.strip()}\\n\"",
+            "references[:MAX_CONTEXT_REFERENCES_LENGTH]",
+            "self.retriever.retrieve(query, search_results, topk)",
+            "self.reader.generate_response(query, retrieved_results)"
+          ],
+          "explanation": "1. 질문과 검색 결과를 LLM 메시지 형식으로 변환합니다.\n2. 검색된 chunk를 reference 목록 형식으로 prompt에 추가합니다.\n3. LLM 입력 길이를 넘지 않도록 references 길이를 제한합니다.\n4. 질문과 search_results에서 관련 chunk를 검색합니다.\n5. 검색된 chunk를 근거로 최종 답변을 생성합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "질문과 검색 결과를 LLM 메시지 형식으로 변환합니다. 검색된 chunk를 reference 목록 형식으로 prompt에 추가합니다."
+        },
+        {
+          "id": "rag-9",
+          "title": "CRAG Evaluation",
+          "prompt": "## RAG 평가\n\n### 문제 9. CRAG Evaluation\n\nCRAG 데이터셋에서 모델 예측이 ground truth와 맞는지 LLM judge로 평가하고 점수를 계산하는 코드입니다. 평가 흐름에 필요한 빈칸을 완성하세요.",
+          "code": "def parse_response(response):\n    try:\n        response = response.lower()\n        model_resp = %%BLANK_0%%\n        answer = -1\n        if \"accuracy\" in model_resp and (\n            model_resp[\"accuracy\"] is True\n            or (\n                isinstance(model_resp[\"accuracy\"], str)\n                and model_resp[\"accuracy\"].lower() == \"true\"\n            )\n        ):\n            answer = 1\n        else:\n            raise ValueError(f\"Could not parse answer from response: {model_resp}\")\n        return answer\n    except:\n        return -1\n\ndef CRAG_evaluation(question, ground_truth, prediction):\n  context_template = f\"\"\"Question: {question}\n  List of Ground Truth answers: {ground_truth}\n  Model Prediction: {prediction}\n  \"\"\"\n  evaluation_result = %%BLANK_1%%\n  eval_res = %%BLANK_2%%\n  return eval_res\n\nCRAG_score = %%BLANK_3%%",
+          "answers": [
+            "json.loads(response)",
+            "generate_answer(user_prompt=context_template, system_prompt=INSTRUCTIONS)",
+            "parse_response(evaluation_result)",
+            "n_correct_exact + 0.5*n_correct - n_hallucinate"
+          ],
+          "explanation": "1. LLM judge가 반환한 JSON 문자열을 파싱합니다.\n2. 평가 지시문과 질문/정답/예측을 LLM judge에 전달합니다.\n3. judge 응답에서 accuracy 여부를 숫자 평가값으로 변환합니다.\n4. 정확히 맞춘 답, 부분 인정 답, hallucination penalty를 반영해 CRAG 점수를 계산합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "LLM judge가 반환한 JSON 문자열을 파싱합니다. 평가 지시문과 질문/정답/예측을 LLM judge에 전달합니다."
+        },
+        {
+          "id": "rag-10",
+          "title": "KG Retrieval Combined With Search Results",
+          "prompt": "## KG / MCP 결합 RAG\n\n### 문제 10. KG Retrieval Combined With Search Results\n\nKnowledge Graph 결과와 일반 search result retrieval을 결합하는 RAG 구조입니다. 금융 질의처럼 구조화 지식이 중요한 경우 KG 결과를 함께 넣는 흐름을 완성하세요.",
+          "code": "class RAGWithSRKG:\n    def __init__(self):\n        self.retriever = LlamaIndexRetriever()\n        self.kg_query_engine = KGQueryEngine()\n        self.reader = Reader()\n\n    def inference(self, query, search_results, topk):\n        retrieved_results = %%BLANK_0%%\n\n        kg_results, is_finance = %%BLANK_1%%\n\n        combined_results = %%BLANK_2%%\n        combined_results.extend(%%BLANK_3%%)\n\n        answer = %%BLANK_4%%\n\n        return answer, combined_results",
+          "answers": [
+            "self.retriever.retrieve(query, search_results, topk)",
+            "self.kg_query_engine.query(query)",
+            "[kg_results]",
+            "retrieved_results",
+            "self.reader.generate_response(query, combined_results)"
+          ],
+          "explanation": "1. 일반 search_results에서 query와 관련 있는 chunk를 검색합니다.\n2. query를 구조화 질의로 변환해 KG에서 관련 결과를 가져옵니다.\n3. KG 결과를 검색 context 목록의 첫 원소로 배치합니다.\n4. 일반 retrieval 결과를 KG 결과 뒤에 추가해 context를 확장합니다.\n5. KG와 search retrieval 결과를 함께 근거로 최종 답변을 생성합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "일반 search_results에서 query와 관련 있는 chunk를 검색합니다. query를 구조화 질의로 변환해 KG에서 관련 결과를 가져옵니다."
+        },
+        {
+          "id": "rag-11",
+          "title": "MCP Tool Agent And RAG With MCP",
+          "prompt": "전체 해설\n\nRAG는 비정형 문서 검색뿐 아니라 KG/API 같은 구조화 소스와도 결합할 수 있습니다. 이 구조는 검색 결과와 KG 결과를 모두 references로 넣어 답변 정확도를 높이는 방식입니다.\n\n### 문제 11. MCP Tool Agent And RAG With MCP\n\nMCP tool을 LlamaIndex FunctionAgent에 연결하고, MCP 기반 KG 검색 결과를 Reader에 넘기는 구조입니다. tool 초기화, agent 실행, 최종 RAG inference 흐름을 완성하세요.",
+          "code": "from llama_index.tools.mcp import BasicMCPClient, McpToolSpec\nfrom llama_index.core.agent.workflow import FunctionAgent\nfrom llama_index.core.workflow import Context\n\nexternal_mcp_server = \"http://server/sse\"\nmcp_client = %%BLANK_0%%\nmcp_tool = %%BLANK_1%%\n\nclass KGQueryEngineWithMCP:\n    def __init__(self, mcp_tool_spec: McpToolSpec, model: str, llm=None):\n        self.llm = llm or OpenAI(model=model, temperature=0)\n        self.mcp_tool_spec = mcp_tool_spec\n        self.agent = None\n        self.agent_context = None\n\n    async def init_agent(self):\n        tools = %%BLANK_2%%\n        self.agent = FunctionAgent(\n            name=\"Agent\",\n            description=\"An agent that can work with Our Knowledge Graph api.\",\n            tools=tools,\n            llm=self.llm,\n            system_prompt=SYSTEM_PROMPT,\n        )\n        self.agent_context = %%BLANK_3%%\n\n    async def query(self, question: str, verbose: bool = False) -> str:\n        handler = %%BLANK_4%%\n        response = %%BLANK_5%%\n        return str(response)\n\nclass RAGwithMCP:\n    def __init__(self, mcp_tool):\n        self.mcp_application = KGQueryEngineWithMCP(mcp_tool, model=\"gpt-4o-mini\")\n        self.reader = Reader()\n\n    async def retrieve(self, query: str, query_time: str, search_results: list, topk: int):\n        await self.mcp_application.init_agent()\n        full_query = f\"Query: {query}\\nQuery time: {query_time}\"\n        mcp_result = %%BLANK_6%%\n        return mcp_result\n\n    async def inference(self, query: str, search_results: list, query_time: str, topk: int):\n        retrieved_results = %%BLANK_7%%\n        answer = %%BLANK_8%%\n        return {\"retrieved_results\": retrieved_results, \"answer\": answer}",
+          "answers": [
+            "BasicMCPClient(external_mcp_server)",
+            "McpToolSpec(client=mcp_client)",
+            "await self.mcp_tool_spec.to_tool_list_async()",
+            "Context(self.agent)",
+            "self.agent.run(question, ctx=self.agent_context)",
+            "await handler",
+            "await self.mcp_application.query(full_query, verbose=False)",
+            "await self.retrieve(query, query_time, search_results, topk)",
+            "self.reader.generate_response(query, query_time, retrieved_results)"
+          ],
+          "explanation": "1. 외부 MCP server와 통신할 client를 생성합니다.\n2. MCP client를 LlamaIndex tool spec으로 감싸 agent가 사용할 수 있게 합니다.\n3. MCP server가 제공하는 tool 목록을 비동기로 가져옵니다.\n4. agent 실행 상태를 유지할 workflow context를 만듭니다.\n5. 질문을 agent에 전달해 필요한 tool call을 수행하게 합니다.\n6. agent 실행이 끝난 뒤 최종 응답을 비동기로 받습니다.\n7. query와 query_time을 MCP 기반 KG agent에 전달해 검색 결과를 얻습니다.\n8. inference 단계에서 먼저 MCP retrieval을 수행합니다.\n9. MCP 검색 결과를 Reader에 넘겨 최종 답변을 생성합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "외부 MCP server와 통신할 client를 생성합니다. MCP client를 LlamaIndex tool spec으로 감싸 agent가 사용할 수 있게 합니다."
+        }
+      ]
+    },
+    {
+      "id": "ondevice",
+      "name": "On-device",
+      "source": "on_device.ipynb",
+      "questions": [
+        {
+          "id": "ondevice-1",
+          "title": "양자화 기초 · Linear quantization",
+          "prompt": "",
+          "code": "def linear_quantize(fp_tensor, bitwidth, scale, zero_point, dtype=torch.int8) -> torch.Tensor:\n    \"\"\"\n    linear quantization for single fp_tensor\n      from\n        fp_tensor = (quantized_tensor - zero_point) * scale\n      we have,\n        quantized_tensor = int(round(fp_tensor / scale)) + zero_point\n    :param tensor: [torch.(cuda.)FloatTensor] floating tensor to be quantized\n    :param bitwidth: [int] quantization bit width\n    :param scale: [torch.(cuda.)FloatTensor] scaling factor\n    :param zero_point: [torch.(cuda.)IntTensor] the desired centroid of tensor values\n    :return:\n        [torch.(cuda.)FloatTensor] quantized tensor whose values are integers\n    \"\"\"\n    assert(fp_tensor.dtype == torch.float)\n    assert(isinstance(scale, float) or\n           (scale.dtype == torch.float and scale.dim() == fp_tensor.dim()))\n    assert(isinstance(zero_point, int) or\n           (zero_point.dtype == dtype and zero_point.dim() == fp_tensor.dim()))\n\n    ############### YOUR CODE STARTS HERE ###############\n    # Step 1: fp_tensor를 scale 하세요.\n    scaled_tensor = %%BLANK_0%%\n    # Step 2: 부동 소수점 값을 정수 값으로 rounding 하세요.\n    rounded_tensor = %%BLANK_1%%\n    ############### YOUR CODE ENDS HERE #################\n\n    rounded_tensor = rounded_tensor.to(dtype)\n\n    ############### YOUR CODE STARTS HERE ###############\n    # Step 3: rounded_tensor를 zero_point 만큼 shift하여 영점을 조정합니다.\n    shifted_tensor = %%BLANK_2%%\n    ############### YOUR CODE ENDS HERE #################\n\n    # Step 4: shifted_tensor를 bitwidth 범위에 있도록 절사(clamp)합니다.\n    quantized_min, quantized_max = get_quantized_range(bitwidth)\n    quantized_tensor = shifted_tensor.clamp_(quantized_min, quantized_max)\n    return quantized_tensor",
+          "answers": [
+            "fp_tensor/scale",
+            "torch.round(scaled_tensor)",
+            "rounded_tensor + zero_point"
+          ],
+          "explanation": "1. 실수값을 scale 단위로 변환합니다.\n2. 양자화 정수로 만들기 위해 반올림합니다.\n3. 정수 표현의 기준점을 zero point만큼 이동합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "양자화 정수로 만들기 위해 반올림합니다. 정수 표현의 기준점을 zero point만큼 이동합니다."
+        },
+        {
+          "id": "ondevice-2",
+          "title": "양자화 기초 · Scale과 zero point",
+          "prompt": "",
+          "code": "def get_quantization_scale_and_zero_point(fp_tensor, bitwidth):\n    \"\"\"\n    get quantization scale for single tensor\n    :param fp_tensor: [torch.(cuda.)Tensor] floating tensor to be quantized\n    :param bitwidth: [int] quantization bit width\n    :return:\n        [float] scale\n        [int] zero_point\n    \"\"\"\n    quantized_min, quantized_max = get_quantized_range(bitwidth)\n    fp_max = fp_tensor.max().item()\n    fp_min = fp_tensor.min().item()\n\n    ############### YOUR CODE STARTS HERE ###############\n    scale = %%BLANK_0%%\n    zero_point = %%BLANK_1%%\n    ############### YOUR CODE ENDS HERE #################\n\n    # clip the zero_point to fall in [quantized_min, quantized_max]\n    if zero_point < quantized_min:\n        zero_point = quantized_min\n    elif zero_point > quantized_max:\n        zero_point = quantized_max\n    else: # convert from float to int using round()\n        zero_point = round(zero_point)\n    return scale, int(zero_point)",
+          "answers": [
+            "(fp_max - fp_min) / (quantized_max - quantized_min)",
+            "round(quantized_min - fp_min/scale)"
+          ],
+          "explanation": "1. scale은 실수 범위를 양자화 정수 범위에 대응시키는 간격입니다.\n2. zero point는 실수 최솟값을 정수 최솟값에 대응시킵니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "scale은 실수 범위를 양자화 정수 범위에 대응시키는 간격입니다. zero point는 실수 최솟값을 정수 최솟값에 대응시킵니다."
+        },
+        {
+          "id": "ondevice-3",
+          "title": "양자화 기초 · Quantized FC layer",
+          "prompt": "",
+          "code": "def quantized_linear(input, weight, bias, feature_bitwidth, weight_bitwidth,\n                     input_zero_point, output_zero_point,\n                     input_scale, weight_scale, output_scale):\n    \"\"\"\n    quantized fully-connected layer\n    :param input: [torch.CharTensor] quantized input (torch.int8)\n    :param weight: [torch.CharTensor] quantized weight (torch.int8)\n    :param bias: [torch.IntTensor] shifted quantized bias or None (torch.int32)\n    :param feature_bitwidth: [int] quantization bit width of input and output\n    :param weight_bitwidth: [int] quantization bit width of weight\n    :param input_zero_point: [int] input zero point\n    :param output_zero_point: [int] output zero point\n    :param input_scale: [float] input feature scale\n    :param weight_scale: [torch.FloatTensor] weight per-channel scale\n    :param output_scale: [float] output feature scale\n    :return:\n        [torch.CharIntTensor] quantized output feature (torch.int8)\n    \"\"\"\n    assert(input.dtype == torch.int8)\n    assert(weight.dtype == input.dtype)\n    assert(bias is None or bias.dtype == torch.int32)\n    assert(isinstance(input_zero_point, int))\n    assert(isinstance(output_zero_point, int))\n    assert(isinstance(input_scale, float))\n    assert(isinstance(output_scale, float))\n    assert(weight_scale.dtype == torch.float)\n\n    # Step 1: integer-based fully-connected (8-bit multiplication with 32-bit accumulation)\n    if 'cpu' in input.device.type:\n        # use 32-b MAC for simplicity\n        output = torch.nn.functional.linear(input.to(torch.int32), weight.to(torch.int32), bias)\n    else:\n        # 현재 버전의 PyTorch는 GPU에서 정수 기반의 linear() 연산을 아직 지원하지 않습니다.\n        output = torch.nn.functional.linear(input.float(), weight.float(), bias.float())\n\n    # weight scale의 shape 가[oc, 1, 1, 1] 인 반면, output의 shape는 [batch_size, oc]이므로 shape를 조정합니다.\n    weight_scale = weight_scale.flatten().view(1, -1)\n\n    # scale이 부동 소수점이므로, 출력도 부동 소수점으로 변환해야 합니다.\n    output = output.float()\n\n    ############### YOUR CODE STARTS HERE ###############\n    # Step 2: output 텐서를 scale합니다.\n    output = %%BLANK_0%%\n\n    # Step 3: output을 out_zero_point 만큼 이동하여 영점을 조정합니다.\n    output = %%BLANK_1%%\n    ############### YOUR CODE ENDS HERE #################\n\n    # 모든 값이 지정된 비트폭 범위 내에 있도록 clamp합니다.\n    output = output.round().clamp(*get_quantized_range(feature_bitwidth)).to(torch.int8)\n    return output",
+          "answers": [
+            "output*(input_scale * weight_scale / output_scale)",
+            "output + output_zero_point"
+          ],
+          "explanation": "1. 입력·가중치 scale로 계산된 누산 결과를 출력 scale로 재조정합니다.\n2. 비대칭 정수 표현을 위해 출력 zero point를 더합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "입력·가중치 scale로 계산된 누산 결과를 출력 scale로 재조정합니다. 비대칭 정수 표현을 위해 출력 zero point를 더합니다."
+        },
+        {
+          "id": "ondevice-4",
+          "title": "양자화 기초 · Quantized convolution layer",
+          "prompt": "",
+          "code": "def quantized_conv2d(input, weight, bias, feature_bitwidth, weight_bitwidth,\n                     input_zero_point, output_zero_point,\n                     input_scale, weight_scale, output_scale,\n                     stride, padding, dilation, groups):\n    \"\"\"\n    quantized 2d convolution\n    :param input: [torch.CharTensor] quantized input (torch.int8)\n    :param weight: [torch.CharTensor] quantized weight (torch.int8)\n    :param bias: [torch.IntTensor] shifted quantized bias or None (torch.int32)\n    :param feature_bitwidth: [int] quantization bit width of input and output\n    :param weight_bitwidth: [int] quantization bit width of weight\n    :param input_zero_point: [int] input zero point\n    :param samp: [int] output zero point\n    :param input_scale: [float] input feature scale\n    :param weight_scale: [torch.FloatTensor] weight per-channel scale\n    :param output_scale: [float] output feature scale\n    :return:\n        [torch.(cuda.)CharTensor] quantized output feature\n    \"\"\"\n    assert(len(padding) == 4)\n    assert(input.dtype == torch.int8)\n    assert(weight.dtype == input.dtype)\n    assert(bias is None or bias.dtype == torch.int32)\n    assert(isinstance(input_zero_point, int))\n    assert(isinstance(output_zero_point, int))\n    assert(isinstance(input_scale, float))\n    assert(isinstance(output_scale, float))\n    assert(weight_scale.dtype == torch.float)\n\n    # Step 1: calculate integer-based 2d convolution (8-bit multiplication with 32-bit accumulation)\n    input = torch.nn.functional.pad(input, padding, 'constant', input_zero_point)\n    if 'cpu' in input.device.type:\n        # use 32-b MAC for simplicity\n        output = torch.nn.functional.conv2d(input.to(torch.int32), weight.to(torch.int32), None, stride, 0, dilation, groups)\n    else:\n        # 현재 버전의 PyTorch는 GPU에서 정수 기반의 conv2d() 연산을 아직 지원하지 않습니다.\n        output = torch.nn.functional.conv2d(input.float(), weight.float(), None, stride, 0, dilation, groups)\n        output = output.round().to(torch.int32)\n    if bias is not None:\n        output = output + bias.view(1, -1, 1, 1)\n\n\n    # weight scale의 shape가 [oc, 1, 1, 1]인 반면, output의 shape는 [batch_size, oc, height, width]이므로 shape를 조정합니다.\n    weight_scale = weight_scale.flatten().view(1, -1, 1, 1)\n\n    # scale이 부동 소수점이므로, 출력도 부동 소수점으로 변환해야 합니다.\n    output = output.float()\n\n    ############### YOUR CODE STARTS HERE ###############\n\n    # Step 2: output 텐서를 scale합니다.\n    output = %%BLANK_0%%\n\n    # Step 3: output을 out_zero_point 만큼 이동하여 영점을 조정합니다.\n    output = %%BLANK_1%%\n    ############### YOUR CODE ENDS HERE #################\n\n    # 모든 값이 지정된 비트폭 범위 내에 있도록 clamp 합니다.\n    output = output.round().clamp(*get_quantized_range(feature_bitwidth)).to(torch.int8)\n    return output",
+          "answers": [
+            "output*(input_scale * weight_scale / output_scale)",
+            "output + output_zero_point"
+          ],
+          "explanation": "1. convolution 누산 결과의 scale을 출력 scale에 맞춥니다.\n2. 출력 zero point를 적용해 정수 표현을 완성합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "convolution 누산 결과의 scale을 출력 scale에 맞춥니다. 출력 zero point를 적용해 정수 표현을 완성합니다."
+        },
+        {
+          "id": "ondevice-5",
+          "title": "양자화 기초 · K-means quantization",
+          "prompt": "",
+          "code": "def k_means_quantize(fp32_tensor: torch.Tensor, bitwidth=4, codebook=None):\n    \"\"\"\n    quantize tensor using k-means clustering\n    :param fp32_tensor:\n    :param bitwidth: [int] quantization bit width, default=4\n    :param codebook: [Codebook] (the cluster centroids, the cluster label tensor)\n    :return:\n        [Codebook = (centroids, labels)]\n            centroids: [torch.(cuda.)FloatTensor] the cluster centroids\n            labels: [torch.(cuda.)LongTensor] cluster label tensor\n    \"\"\"\n    if codebook is None:\n        ############### YOUR CODE STARTS HERE ###############\n        # bitwidth에 따라 클러스터 수를 설정하세요.\n        n_clusters = %%BLANK_0%%\n        ############### YOUR CODE ENDS HERE #################\n        # k-means를 사용하여 quantization centroid를 얻습니다.\n        kmeans = KMeans(n_clusters=n_clusters, mode='euclidean', verbose=0)\n        labels = kmeans.fit_predict(fp32_tensor.view(-1, 1)).to(torch.long)\n        centroids = kmeans.centroids.to(torch.float).view(-1)\n        codebook = Codebook(centroids, labels)\n    ############### YOUR CODE STARTS HERE ###############\n    # 추론에서 사용할 quantized tensor를 구하기 위해 코드북을 디코딩하세요.\n    quantized_tensor = %%BLANK_1%%\n    ############### YOUR CODE ENDS HERE #################\n    fp32_tensor.set_(quantized_tensor.view_as(fp32_tensor))\n    return codebook",
+          "answers": [
+            "2**bitwidth",
+            "codebook.centroids[codebook.labels]"
+          ],
+          "explanation": "1. bitwidth로 표현 가능한 label 수만큼 centroid를 사용합니다.\n2. 각 label에 대응하는 centroid 값을 배치해 양자화 tensor를 복원합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "bitwidth로 표현 가능한 label 수만큼 centroid를 사용합니다. 각 label에 대응하는 centroid 값을 배치해 양자화 tensor를 복원합니다."
+        },
+        {
+          "id": "ondevice-6",
+          "title": "양자화 기초 · QAT codebook 갱신",
+          "prompt": "",
+          "code": "def update_codebook(fp32_tensor: torch.Tensor, codebook: Codebook):\n    \"\"\"\n    update the centroids in the codebook using updated fp32_tensor\n    :param fp32_tensor: [torch.(cuda.)Tensor]\n    :param codebook: [Codebook] (the cluster centroids, the cluster label tensor)\n    \"\"\"\n    n_clusters = codebook.centroids.numel()\n    fp32_tensor = fp32_tensor.view(-1)\n    for k in range(n_clusters):\n    ############### YOUR CODE STARTS HERE ###############\n        codebook.centroids[k] = %%BLANK_0%%\n    ############### YOUR CODE ENDS HERE #################",
+          "answers": [
+            "torch.mean(fp32_tensor[codebook.labels==k])"
+          ],
+          "explanation": "1. 같은 label에 속한 학습 가중치의 평균으로 centroid를 갱신합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "같은 label에 속한 학습 가중치의 평균으로 centroid를 갱신합니다."
+        },
+        {
+          "id": "ondevice-7",
+          "title": "양자화 · Pseudo quantize/dequantize",
+          "prompt": "",
+          "code": "# 핵심 양자화 함수 (simulated quantization, 즉 실제 비트 축소 없이 효과만 모사)\ndef pseudo_quantize_tensor(w, n_bit=4, q_group_size=-1):\n    org_w_shape = w.shape\n    # 그룹 단위 양자화 적용 시 weight 행렬을 그룹 크기로 재구성\n    if q_group_size > 0:\n        assert org_w_shape[-1] % q_group_size == 0\n        w = w.reshape(-1, q_group_size)\n\n    assert w.dim() == 2\n\n    # 각 행(또는 그룹)별 최대값(α)과 최소값(β) 계산\n    max_val = w.amax(dim=1, keepdim=True)\n    min_val = w.amin(dim=1, keepdim=True)\n\n    # 스케일(scale)과 제로포인트(zero point) 계산\n    # scale = (α - β) / (2^n_bit - 1)\n    # zero = round(-β / scale)\n    max_int = 2 ** n_bit - 1\n    scales = (max_val - min_val).clamp(min=1e-5) / max_int\n    zeros = (-torch.round(min_val / scales)).clamp_(0, max_int)\n\n    # NaN 검증\n    assert torch.isnan(scales).sum() == 0\n    assert torch.isnan(w).sum() == 0\n\n    # 양자화(Quantization) 단계: 실수값을 정수 범위 [0, 2^n_bit - 1]로 매핑\n    w = %%BLANK_0%%\n\n    # 복원 단계(Dequantization): 정수값을 다시 실수 범위로 변환 (pseudo quantization)\n    w = %%BLANK_1%%\n\n    # NaN 검증\n    assert torch.isnan(w).sum() == 0\n\n    # 원래 텐서 형태로 복원\n    w = w.reshape(org_w_shape)\n    return w\n\n\n@torch.no_grad()\ndef pseudo_quantize_model_weight(model, w_bit, q_group_size):\n    # 모델 내 Linear 계층의 weight만 선택적으로 pseudo quantization 적용\n    for n, m in model.named_modules():\n        if isinstance(m, nn.Linear):\n            m.weight.data = pseudo_quantize_tensor(\n                m.weight.data, n_bit=w_bit, q_group_size=q_group_size\n            )",
+          "answers": [
+            "torch.clamp(torch.round(w / scales) + zeros, 0, max_int)",
+            "(w - zeros) * scales"
+          ],
+          "explanation": "1. round와 clamp로 값을 양자화 가능한 정수 범위에 둡니다.\n2. zero point를 되돌리고 scale을 곱해 floating-point 근삿값으로 복원합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "round와 clamp로 값을 양자화 가능한 정수 범위에 둡니다. zero point를 되돌리고 scale을 곱해 floating-point 근삿값으로 복원합니다."
+        },
+        {
+          "id": "ondevice-8",
+          "title": "고급 양자화 · AWQ salient channel",
+          "prompt": "",
+          "code": "@torch.no_grad()\ndef pseudo_quantize_model_weight_scaleup(\n    model, w_bit, q_group_size, input_feat, scale_factor\n):\n    for n, m in model.named_modules():\n        if isinstance(m, nn.Linear):\n            importance = sum(input_feat[n]).float()\n            # 1퍼센트 채널의 개수\n            num_samples = int(len(importance) * 0.01)\n\n            ############### YOUR CODE STARTS HERE ###############\n\n            outlier_mask = %%BLANK_0%%\n\n            ############### YOUR CODE ENDS HERE #################\n            assert outlier_mask.dim() == 1\n\n            # 스케일 팩터를 적용하는 것을 시뮬레이션하기 위해, 양자화 전에 스케일 팩터를 곱하고, 양자화 후에 스케일 팩터로 나눕니다.\n            m.weight.data[:, outlier_mask] *= scale_factor\n\n            m.weight.data = pseudo_quantize_tensor(m.weight.data, n_bit=w_bit, q_group_size=q_group_size)\n\n            ############### YOUR CODE STARTS HERE ###############\n\n            m.weight.data[:, outlier_mask] /= %%BLANK_1%%\n\n            ############### YOUR CODE ENDS HERE #################",
+          "answers": [
+            "torch.topk(importance, int(len(importance) * 0.01))[1]",
+            "scale_factor"
+          ],
+          "explanation": "1. importance 상위 1% 채널의 인덱스를 선택합니다.\n2. 양자화 전에 확대했던 채널 가중치를 다시 원래 스케일로 맞춥니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "importance 상위 1% 채널의 인덱스를 선택합니다. 양자화 전에 확대했던 채널 가중치를 다시 원래 스케일로 맞춥니다."
+        },
+        {
+          "id": "ondevice-9",
+          "title": "고급 양자화 · Scale factor search",
+          "prompt": "",
+          "code": "@torch.no_grad()\ndef auto_scale_block(module, name, w_bit,\n                     q_group_size,\n                     input_feat):\n\n    # find the best scale ratio\n    def _search_module_scale(block, linears2scale: list, x, kwargs={}):\n\n        x = x.to(next(block.parameters()).device)\n        with torch.no_grad():\n            org_out = block(x, **kwargs)\n            if isinstance(org_out, tuple):\n                org_out = org_out[0]\n\n        s_x = x.view(-1, x.shape[-1]).abs().mean(0)\n        s_x = torch.clamp(s_x, 1e-5)\n\n\n        best_error = torch.inf\n        best_ratio = -1\n        best_scales = 0\n\n\n        n_grid = 20\n        history = []\n\n        org_sd = {k: v.cpu() for k, v in block.state_dict().items()}\n        for ratio in range(n_grid):\n            # ratio is the \\alpha in the formula\n            ratio = ratio * 1 / n_grid\n\n            ############### YOUR CODE STARTS HERE ###############\n\n            # Step 2: 공식에 따라 스케일 계산\n            scales = %%BLANK_0%%\n\n            ############### YOUR CODE ENDS HERE #################\n            assert scales.shape == s_x.shape\n\n            scales = scales / (scales.max() * scales.min()).sqrt().view(1, -1)\n\n            for fc in linears2scale:\n\n                scales = scales.to(fc.weight.device)\n\n                ############### YOUR CODE STARTS HERE ###############\n\n                # Step 3: scale_factor를 이용해 중요한 가중치 채널의 값을 확대합니다.\n                fc.weight.data *= %%BLANK_1%%\n\n                fc.weight.data = %%BLANK_2%%\n\n                # Step 4: scale_factor를 이용해 중요한 가중치 채널의 값을 다시 축소하세요.\n                fc.weight.data /= %%BLANK_3%%\n\n                ############### YOUR CODE ENDS HERE #################\n\n            out = block(x, **kwargs)\n            if isinstance(out, tuple):\n                out = out[0]\n\n            loss = (org_out - out).float().pow(2).mean().item()  # float prevents overflow\n            history.append(loss)\n            is_best = loss < best_error\n            if is_best:\n                best_error = loss\n                best_ratio = ratio\n                best_scales = scales\n            block.load_state_dict(org_sd)\n\n        if best_ratio == -1:\n            print(history)\n            raise Exception\n\n        best_scales = best_scales.view(-1)\n\n        assert torch.isnan(best_scales).sum() == 0, best_scales\n        return best_scales.detach()\n\n    # (1) Self-Attention 입력 부분 (Q, K, V projection)\n    inp = input_feat[name + '.self_attn.out_proj']\n    inp = torch.cat([x.unsqueeze(0) for x in inp], dim=0).unsqueeze(0)\n    qkv = [module.self_attn.q_proj, module.self_attn.k_proj, module.self_attn.v_proj]\n    final_scales = _search_module_scale(module.self_attn, qkv, inp)\n    scale_ln_fcs(module.self_attn_layer_norm, qkv, final_scales)\n\n    # (2) Self-Attention 출력 부분 (out_proj)\n    inp = input_feat[name + '.self_attn.out_proj']\n    inp = torch.cat([x.unsqueeze(0) for x in inp], dim=0)\n    final_scales = _search_module_scale(module.self_attn.out_proj, [module.self_attn.out_proj], inp)\n    scale_fc_fc(module.self_attn.v_proj, module.self_attn.out_proj, final_scales)\n\n    # (3) Feed-Forward Network 첫 번째 FC (fc1)\n    inp = input_feat[name + '.fc1']\n    inp = torch.cat([x.unsqueeze(0) for x in inp], dim=0)\n    final_scales = _search_module_scale(module.fc1, [module.fc1], inp)\n    scale_ln_fcs(module.final_layer_norm, module.fc1, final_scales)\n\n    # (4) Feed-Forward Network 두 번째 FC (fc2)\n    inp = input_feat[name + '.fc2']\n    inp = torch.cat([x.unsqueeze(0) for x in inp], dim=0)\n    final_scales = _search_module_scale(module.fc2, [module.fc2], inp)\n    scale_fc_fc(module.fc1, module.fc2, final_scales)\n\n@torch.no_grad()\ndef pseudo_quantize_model_weight_auto_scale(model, w_bit, q_group_size, input_feat):\n    \"\"\"\n    OPT 계열 모델 전체에 대해 자동 스케일 조정(auto-scale) 기반 pseudo quantization 수행.\n    각 Decoder Layer 단위로 auto_scale_block을 적용.\n    \"\"\"\n    from transformers.models.opt.modeling_opt import OPTDecoderLayer\n\n    # 각 OPTDecoderLayer(Transformer 블록)에 대해 auto scaling 수행\n    for name, module in model.named_modules():\n        if isinstance(module, OPTDecoderLayer):\n            auto_scale_block(module, name, w_bit, q_group_size, input_feat)\n\n    # 모든 Linear layer에 pseudo quantization 최종 적용\n    for n, m in model.named_modules():\n        if isinstance(m, nn.Linear):\n            m.weight.data = pseudo_quantize_tensor(\n                m.weight.data, n_bit=w_bit, q_group_size=q_group_size\n            )",
+          "answers": [
+            "s_x ** ratio",
+            "scales",
+            "pseudo_quantize_tensor(fc.weight.data, w_bit, q_group_size)",
+            "scales"
+          ],
+          "explanation": "1. ratio는 grid search에서 시험하는 alpha입니다.\n2. 양자화 전에 weight에 scale을 적용합니다.\n3. scaled weight를 지정 bit와 group size로 pseudo quantize합니다.\n4. 양자화 후 동일한 scale을 나누어 보정합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "ratio는 grid search에서 시험하는 alpha입니다. 양자화 전에 weight에 scale을 적용합니다."
+        },
+        {
+          "id": "ondevice-10",
+          "title": "고급 양자화 · Quantization difficulty migration",
+          "prompt": "",
+          "code": "@torch.no_grad()\ndef smooth_lm_by_scale(model, scale):\n    \"\"\"\n    LLM(OPT 모델)의 각 Transformer Block에 대해 LayerNorm과 Linear layer 를 smoothing 하는 함수.\n    - self-attention 블록의 (LN, q/k/v projection) 연결 구조와 feed-forward 블록의 (LN, fc1) 연결 구조에 동일한 스케일을 적용.\n    \"\"\"\n    for name, module in model.named_modules():\n        if isinstance(module, OPTDecoderLayer):\n            # Self-Attention 부분 smoothing\n            attn_ln = module.self_attn_layer_norm\n            qkv = [\n                module.self_attn.q_proj,\n                module.self_attn.k_proj,\n                module.self_attn.v_proj,\n            ]\n            smooth_ln_fcs_by_scale(attn_ln, qkv, scale)\n\n            # Feed-Forward 부분 smoothing\n            ffn_ln = module.final_layer_norm\n            fc1 = module.fc1\n            smooth_ln_fcs_by_scale(ffn_ln, fc1, scale)\n\n\n@torch.no_grad()\ndef smooth_ln_fcs_by_scale(ln, fcs, scale):\n    \"\"\"\n    LayerNorm(LN)과 그에 연결된 Fully Connected layer(FC)들 간의 파라미터 스케일을 맞추어 모델의 출력 분포를 안정화시키는 함수.\n\n    내부 단계:\n    1. LayerNorm의 weight, bias를 scale로 나눔 (출력 스케일 축소)\n    2. 이후 연결된 FC layer의 weight를 동일 scale로 곱해 상쇄 (입력 스케일 복원)\n\n    즉, forward 상에서 전체 스케일은 유지되면서 내부 파라미터 분포만 조정됨.\n    \"\"\"\n    if not isinstance(fcs, list):\n        fcs = [fcs]\n    assert isinstance(ln, nn.LayerNorm)\n    for fc in fcs:\n        assert isinstance(fc, nn.Linear)\n\n    ############### YOUR CODE STARTS HERE ###############\n    # Step 1: layernorm의 weight와 bias를 scale로 나누어주세요.\n    ln.weight.%%BLANK_0%%(scale)\n    ln.bias.%%BLANK_1%%(scale)\n    ############### YOUR CODE ENDS HERE #################\n\n    for fc in fcs:\n        ############### YOUR CODE STARTS HERE ###############\n        # Step 2: fc의 weight에 scale을 곱해주세요.\n        fc.weight.%%BLANK_2%%(scale)\n        ############### YOUR CODE ENDS HERE #################",
+          "answers": [
+            "div_",
+            "div_",
+            "mul_"
+          ],
+          "explanation": "1. LayerNorm weight를 scale로 나눕니다.\n2. bias에도 같은 나눗셈을 적용합니다.\n3. 후속 Linear weight에는 scale을 곱해 앞단 변환을 상쇄합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "LayerNorm weight를 scale로 나눕니다. 후속 Linear weight에는 scale을 곱해 앞단 변환을 상쇄합니다."
+        },
+        {
+          "id": "ondevice-11",
+          "title": "고급 양자화 · Scale factor sampling",
+          "prompt": "",
+          "code": "@torch.no_grad()\ndef smooth_ln_fcs(ln, fcs, act_scales, alpha=0.5):\n    if not isinstance(fcs, list):\n        fcs = [fcs]\n    assert isinstance(ln, nn.LayerNorm)\n    for fc in fcs:\n        assert isinstance(fc, nn.Linear)\n        assert ln.weight.numel() == fc.in_features == act_scales.numel()\n\n    device, dtype = fcs[0].weight.device, fcs[0].weight.dtype\n    act_scales = act_scales.to(device=device, dtype=dtype)\n    weight_scales = torch.cat(\n        [fc.weight.abs().max(dim=0, keepdim=True)[0] for fc in fcs], dim=0\n    )\n    weight_scales = weight_scales.max(dim=0)[0].clamp(min=1e-5)\n\n    scales = (\n        ############### YOUR CODE STARTS HERE ###############\n        #Activation Scales 값과 Weight Scales 값에 alpha를 적절히 거듭제곱해주어야 합니다.\n        %%BLANK_0%%\n        ############### YOUR CODE ENDS HERE #################\n    )\n\n    scales.clamp(min=1e-5).to(device).to(dtype)\n\n    ln.weight.div_(scales)\n    ln.bias.div_(scales)\n\n    for fc in fcs:\n        fc.weight.mul_(scales.view(1, -1))",
+          "answers": [
+            "(act_scales.pow(alpha) / weight_scales.pow(1-alpha))"
+          ],
+          "explanation": "1. alpha에 따라 activation과 weight의 outlier 부담을 분배하는 scale 후보를 계산합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "alpha에 따라 activation과 weight의 outlier 부담을 분배하는 scale 후보를 계산합니다."
+        },
+        {
+          "id": "ondevice-12",
+          "title": "고급 양자화 · Rotate Matrix 적용",
+          "prompt": "",
+          "code": "def rotate_model_weight(model, R1):\n    \"\"\"\n    모델의 모든 Embedding 및 Linear Layer 파라미터에 회전 행렬(R1)을 적용하여\n    Weight Space Rotation을 수행하는 함수.\n\n    - QuaRot, SpinQuant 등의 기법에서 사용되는 핵심 단계로, 모델의 weight를 직교 행렬로 회전시켜 Outlier 완화\n    - 회전 행렬 R1은 (hidden_dim × hidden_dim) 형태의 직교 행렬이어야 함.\n    \"\"\"\n    for n, m in model.named_modules():\n        ############### YOUR CODE STARTS HERE ###############\n        # Pytorch에서 '@' 연산자는 행렬 곱 (dot product)을 의미합니다.\n        # nn.Linear의 weight 파라미터는 W^T 형태로 저장되어 있다는 점을 유의해야 합니다.\n        #\n        # Shape 요약:\n        #   Embedding  : (num_tokens, hidden_dim)\n        #   Linear     : (out_channels, in_channels)\n        #   Rotation R : (hidden_dim, hidden_dim)\n\n        if isinstance(m, nn.Embedding):\n            # Embedding Weight: (num_tokens, hidden_dim)\n            W_ = m.weight.data\n            m.weight.data = %%BLANK_0%%\n\n        if isinstance(m, nn.Linear):\n            # Linear Layer: (out_features, in_features)\n            if \"o_proj\" in n or \"down_proj\" in n:\n                # Attention 출력 또는 FFN 다운프로젝션\n                W_ = m.weight.data\n                m.weight.data = %%BLANK_1%%\n            else:\n                # Q, K, V 프로젝션 및 FFN 게이트/업프로젝션\n                W_ = m.weight.data\n                m.weight.data = %%BLANK_2%%\n\n        ############### YOUR CODE ENDS HERE #################\n\n        # GPU 메모리 캐시 정리\n        empty_device_cache()",
+          "answers": [
+            "W_ @ R1",
+            "R1.T @ W_",
+            "W_ @ R1"
+          ],
+          "explanation": "1. Embedding weight의 hidden dimension에 회전을 적용합니다.\n2. o_proj와 down_proj는 전치 행렬을 왼쪽에서 곱합니다.\n3. 나머지 Linear weight는 오른쪽에서 회전합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "Embedding weight의 hidden dimension에 회전을 적용합니다. o_proj와 down_proj는 전치 행렬을 왼쪽에서 곱합니다."
+        },
+        {
+          "id": "ondevice-13",
+          "title": "지식 증류 · Soft-target KD 학습 함수",
+          "prompt": "",
+          "code": "def train_knowledge_distillation(teacher,\n                                 student,\n                                 train_loader,\n                                 epochs,\n                                 learning_rate,\n                                 T,  # temperature\n                                 soft_target_loss_weight,\n                                 ce_loss_weight):\n    ce_loss = nn.CrossEntropyLoss()\n    optimizer = optim.Adam(student.parameters(), lr=learning_rate)\n    scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, epochs * len(train_loader))\n\n    teacher.eval()  # Teacher set to evaluation mode\n    student.train() # Student to train mode\n\n    for epoch in range(epochs):\n        running_loss = 0.0\n        for inputs, labels in train_loader:\n            inputs, labels = inputs.cuda(), labels.cuda()\n\n            optimizer.zero_grad()\n\n            ##################### YOUR CODE STARTS HERE #####################\n            # Forward pass with the teacher model - do not save gradients here as we do not change the teacher's weights\n            with torch.no_grad():\n                teacher_logits = %%BLANK_0%%\n\n            # Forward pass with the student model\n            student_logits = %%BLANK_1%%\n\n            # Soften the student logits by applying softmax\n            soft_targets = %%BLANK_2%%\n            student_prob = %%BLANK_3%%\n\n            # Calculate the soft targets loss. Scaled by T**2 as suggested by the authors of the paper \"Distilling the knowledge in a neural network\"\n            soft_targets_loss = %%BLANK_4%%\n\n            # Calculate the true label loss\n            label_loss = %%BLANK_5%%\n\n            # Weighted sum of the two losses\n            loss = %%BLANK_6%%\n            ##################### YOUR CODE ENDS HERE #######################\n\n            %%BLANK_7%%\n            %%BLANK_8%%\n            scheduler.step()\n\n            running_loss += loss.item()\n\n        print(f\"Epoch {epoch+1}/{epochs}, Loss: {running_loss / len(train_loader)}\")",
+          "answers": [
+            "teacher(inputs)",
+            "student(inputs)",
+            "nn.functional.softmax(teacher_logits / T, dim = -1)",
+            "nn.functional.softmax(student_logits / T, dim = -1)",
+            "torch.sum(soft_targets * (soft_targets.log() - student_prob.log()), dim=1).mean() * (T**2)",
+            "ce_loss(student_logits, labels)",
+            "soft_target_loss_weight * soft_targets_loss + ce_loss_weight * label_loss",
+            "loss.backward()",
+            "optimizer.step()"
+          ],
+          "explanation": "1. Teacher는 gradient 없이 soft target용 logits를 제공합니다.\n2. Student의 예측에는 gradient가 흐릅니다.\n3. 두 logits를 같은 temperature로 확률화합니다.\n4. Student 확률도 Teacher target과 같은 온도로 계산합니다.\n5. soft target 간 KL divergence를 계산하고 T²를 보정합니다.\n6. 실제 labels에 대한 cross entropy를 계산합니다.\n7. soft target loss와 정답 loss를 가중 결합합니다.\n8. 역전파로 Student gradient를 계산합니다.\n9. optimizer가 Student parameter를 갱신합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "Teacher는 gradient 없이 soft target용 logits를 제공합니다. Student의 예측에는 gradient가 흐릅니다."
+        },
+        {
+          "id": "ondevice-14",
+          "title": "지식 증류 · Cosine representation KD",
+          "prompt": "",
+          "code": "def train_cosine_loss(teacher,\n                      student,\n                      train_loader,\n                      epochs,\n                      learning_rate,\n                      hidden_rep_loss_weight,\n                      ce_loss_weight):\n    ce_loss = nn.CrossEntropyLoss()\n    cosine_loss = nn.CosineEmbeddingLoss()\n    optimizer = optim.Adam(student.parameters(), lr=learning_rate)\n    scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, epochs * len(train_loader))\n\n    teacher.eval()  # Teacher set to evaluation mode\n    student.train() # Student to train mode\n\n    for epoch in range(epochs):\n        running_loss = 0.0\n        for inputs, labels in train_loader:\n            inputs, labels = inputs.cuda(), labels.cuda()\n\n            optimizer.zero_grad()\n\n            ##################### YOUR CODE STARTS HERE #####################\n            # Forward pass with the teacher model and keep only the hidden representation\n            with torch.no_grad():\n                _, teacher_hidden_representation = %%BLANK_0%%\n\n            # Forward pass with the student model\n            student_logits, student_hidden_representation = %%BLANK_1%%\n\n            # Calculate the cosine loss. Target is a vector of ones. From the loss formula above we can see that is\n            # the case where loss minimization leads to cosine similarity increase.\n            hidden_rep_loss = %%BLANK_2%%\n\n            # Calculate the true label loss\n            label_loss = %%BLANK_3%%\n\n            # Weighted sum of the two losses\n            loss = %%BLANK_4%%\n            ##################### YOUR CODE ENDS HERE #######################\n\n            %%BLANK_5%%\n            %%BLANK_6%%\n            scheduler.step()\n\n            running_loss += loss.item()\n\n        print(f\"Epoch {epoch+1}/{epochs}, Loss: {running_loss / len(train_loader)}\")",
+          "answers": [
+            "teacher(inputs)",
+            "student(inputs)",
+            "cosine_loss(student_hidden_representation, teacher_hidden_representation, target=torch.ones(inputs.size(0)).cuda())",
+            "ce_loss(student_logits, labels)",
+            "hidden_rep_loss_weight * hidden_rep_loss + ce_loss_weight * label_loss",
+            "loss.backward()",
+            "optimizer.step()"
+          ],
+          "explanation": "1. Teacher representation은 학습 대상이 아니므로 gradient 없이 추출합니다.\n2. Student의 logits와 hidden representation을 얻습니다.\n3. 양쪽 표현이 유사하도록 cosine target을 1로 둡니다.\n4. Student 예측과 실제 labels의 분류 손실을 계산합니다.\n5. 표현 모방 손실과 분류 손실을 가중 결합합니다.\n6. 결합 손실을 역전파합니다.\n7. optimizer가 Student parameter를 갱신합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "Teacher representation은 학습 대상이 아니므로 gradient 없이 추출합니다. Student의 logits와 hidden representation을 얻습니다."
+        },
+        {
+          "id": "ondevice-15",
+          "title": "지식 증류 · Hint-based MSE KD",
+          "prompt": "",
+          "code": "def train_mse_loss(teacher,\n                   student,\n                   train_loader,\n                   epochs,\n                   learning_rate,\n                   feature_map_weight,\n                   ce_loss_weight):\n    ce_loss = nn.CrossEntropyLoss()\n    mse_loss = nn.MSELoss()\n    optimizer = optim.Adam(student.parameters(), lr=learning_rate)\n    scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, epochs * len(train_loader))\n\n    teacher.eval()  # Teacher set to evaluation mode\n    student.train() # Student to train mode\n\n    for epoch in range(epochs):\n        running_loss = 0.0\n        for inputs, labels in train_loader:\n            inputs, labels = inputs.cuda(), labels.cuda()\n\n            optimizer.zero_grad()\n\n            ##################### YOUR CODE STARTS HERE #####################\n            # Again ignore teacher logits\n            with torch.no_grad():\n                _, teacher_feature_map = %%BLANK_0%%\n\n            # Forward pass with the student model\n            student_logits, regressor_feature_map = %%BLANK_1%%\n\n            # Calculate the loss\n            hidden_rep_loss = %%BLANK_2%%\n\n            # Calculate the true label loss\n            label_loss = %%BLANK_3%%\n\n            # Weighted sum of the two losses\n            loss = %%BLANK_4%%\n            ##################### YOUR CODE ENDS HERE #######################\n\n            %%BLANK_5%%\n            %%BLANK_6%%\n            scheduler.step()\n\n            running_loss += loss.item()\n\n        print(f\"Epoch {epoch+1}/{epochs}, Loss: {running_loss / len(train_loader)}\")",
+          "answers": [
+            "teacher(inputs)",
+            "student(inputs)",
+            "mse_loss(regressor_feature_map, teacher_feature_map)",
+            "ce_loss(student_logits, labels)",
+            "feature_map_weight * hidden_rep_loss + ce_loss_weight * label_loss",
+            "loss.backward()",
+            "optimizer.step()"
+          ],
+          "explanation": "1. Teacher feature는 gradient 없이 가져옵니다.\n2. Student의 logits와 regressor feature를 계산합니다.\n3. Teacher와 Student feature의 MSE를 계산합니다.\n4. 실제 label에 대한 cross entropy를 계산합니다.\n5. 두 목적을 가중 결합합니다.\n6. 결합 손실을 역전파합니다.\n7. optimizer가 Student parameter를 갱신합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "Teacher feature는 gradient 없이 가져옵니다. Student의 logits와 regressor feature를 계산합니다."
+        },
+        {
+          "id": "ondevice-16",
+          "title": "KV Cache Pruning · 메모리 계산",
+          "prompt": "",
+          "code": "def kv_cache_bytes(config, seq_len, batch_size=1, dtype_bytes=2):\n    \"\"\"\n    KV Cache가 차지하는 총 바이트 수를 계산합니다.\n\n    Args:\n        config     : transformers의 PretrainedConfig\n        seq_len    : 문맥 길이 (토큰 수)\n        batch_size : 배치 크기\n        dtype_bytes: 원소 하나당 바이트 (FP32 -> 4, FP16/BF16 -> 2)\n\n    Returns:\n        int: 총 바이트 수\n    \"\"\"\n    nconfig = model.config\n    n_layers = config.num_hidden_layers\n    n_q_heads = config.num_attention_heads\n    n_kv_heads = config.num_key_value_heads\n    head_dim = getattr(config,\"head_dim\", config.hidden_size // config.num_attention_heads)\n\n    # ===== YOUR CODE STARTS HERE =====\n\n    total_bytes = %%BLANK_0%%\n\n    # ===== YOUR CODE ENDS HERE =====\n\n    return total_bytes",
+          "answers": [
+            "2 * batch_size * n_layers * n_kv_heads * seq_len * head_dim * dtype_bytes"
+          ],
+          "explanation": "1. key와 value 두 cache의 요소 수에 batch, layer, KV head, head dimension, sequence length 및 원소당 바이트를 곱합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "key와 value 두 cache의 요소 수에 batch, layer, KV head, head dimension, sequence length 및 원소당 바이트를 곱합니다."
+        },
+        {
+          "id": "ondevice-17",
+          "title": "KV Cache Pruning · H2O heavy-hitter score",
+          "prompt": "",
+          "code": "# =====================================================================\n# 2-5. H2O Score\n#   전체 query의 attention을 누적하여 heavy-hitter token을 찾습니다.\n# =====================================================================\n\ndef h2o_score(attn_kv, layer, budget):\n\n    recent_size = budget//2\n    ############실습코드 시작#############\n    # 전체 query의 attention 누적\n    scores = %%BLANK_0%%\n\n    # 최근 recent_size개 token은 항상 보존\n    scores[..., -recent_size:] = float(\"inf\")\n    ############실습코드 끝##############\n\n    return scores",
+          "answers": [
+            "attn_kv.sum(dim=-2)"
+          ],
+          "explanation": "1. query 축을 합산해 각 key token이 누적해서 받은 attention을 중요도로 사용합니다. 최근 토큰의 보존 처리는 함수에 포함되어 있습니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "query 축을 합산해 각 key token이 누적해서 받은 attention을 중요도로 사용합니다. 최근 토큰의 보존 처리는 함수에 포함되어 있습니다."
+        },
+        {
+          "id": "ondevice-18",
+          "title": "KV Cache Pruning · SnapKV score",
+          "prompt": "",
+          "code": "# =====================================================================\n# 2-7. SnapKV Score\n#   마지막 observation window의 attention을 사용하고,\n#   max pooling으로 인접 token의 중요도를 함께 반영합니다.\n# =====================================================================\n\ndef snapkv_score(attn_kv, layer, budget, window=32, kernel=7):\n    B, H, Q, K = attn_kv.shape\n    w = min(window, Q)\n\n    ########################실습코드 시작#########################\n\n    # TODO 1\n    # 마지막 w개의 query가 각 KV token에 준 attention을 합산하세요.\n    scores = %%BLANK_0%%\n\n    # 각 token 주변 kernel 범위에서 가장 큰 score를 가져옵니다.\n    half = kernel // 2\n    pooled_scores = scores.clone()\n\n    for j in range(K):\n        start = max(0, j - half)\n        end   = min(K, j + half + 1)\n\n        # TODO 2\n        pooled_scores[:, :, j] = %%BLANK_1%%\n\n    scores = pooled_scores\n\n    # Observation window는 항상 유지\n    scores[:, :, -w:] = float(\"inf\")\n    ########################실습코드 끝#########################\n\n    return scores",
+          "answers": [
+            "attn_kv[:, :, -w:, :].sum(dim=2)",
+            "scores[:, :, start:end].max(dim=-1).values"
+          ],
+          "explanation": "1. 마지막 w개 query에서 query 축을 합산합니다.\n2. 각 token 주변 구간의 최댓값을 사용해 국소 중요도를 반영합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "마지막 w개 query에서 query 축을 합산합니다. 각 token 주변 구간의 최댓값을 사용해 국소 중요도를 반영합니다."
+        },
+        {
+          "id": "ondevice-19",
+          "title": "LLM pruning · Magnitude pruning",
+          "prompt": "",
+          "code": "@torch.no_grad()\ndef prune_magnitude(model, sparsity):\n    for n, m in model.named_modules():\n        if isinstance(m, nn.Linear) and \"lm_head\" not in n:\n            W = m.weight.data\n            ##################### YOUR CODE STARTS HERE #####################\n            num_elements = %%BLANK_0%%\n            num_zeros = %%BLANK_1%%\n            importance = %%BLANK_2%%\n            threshold = %%BLANK_3%%\n            mask = %%BLANK_4%%\n            ##################### YOUR CODE ENDS HERE #######################\n            W.mul_(%%BLANK_5%%)",
+          "answers": [
+            "W.numel()",
+            "round(num_elements * sparsity)",
+            "torch.abs(W)",
+            "torch.kthvalue(importance.flatten(), num_zeros)[0]",
+            "importance > threshold",
+            "mask"
+          ],
+          "explanation": "1. 가중치 수를 구합니다.\n2. 목표 sparsity에 따라 제거할 원소 수를 계산합니다.\n3. 가중치 절댓값을 중요도로 사용합니다.\n4. 제거 경계가 될 k번째 중요도를 계산합니다.\n5. threshold보다 큰 가중치만 유지하는 mask를 만듭니다.\n6. mask를 weight에 곱해 제거 대상으로 고른 가중치를 0으로 만듭니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "목표 sparsity에 따라 제거할 원소 수를 계산합니다. 제거 경계가 될 k번째 중요도를 계산합니다."
+        },
+        {
+          "id": "ondevice-20",
+          "title": "LLM pruning · Calibration activation",
+          "prompt": "",
+          "code": "@torch.no_grad()\ndef get_calib_feat(model, tokenizer, samples):\n    input_dict = dict()\n    nsamples_dict = dict()\n    def add_batch(m, x, y, name):\n        if name not in input_dict:\n            input_dict[name] = torch.zeros((m.weight.data.shape[1]), device=m.weight.data.device)\n            nsamples_dict[name] = 0\n\n        if isinstance(x, tuple):\n            x = x[0]\n\n        if len(x.shape) == 2:\n            x = x.unsqueeze(0)\n        tmp = x.shape[0]\n        if len(x.shape) == 3:\n            x = x.reshape((-1, x.shape[-1]))\n        x = x.t()\n\n        input_dict[name] *= nsamples_dict[name] / (nsamples_dict[name] + tmp)\n        nsamples_dict[name] += tmp\n\n        x = x.type(torch.float32)\n        ##################### YOUR CODE STARTS HERE #####################\n        # activation_norm을 계산하세요.\n        # x.shape => (hidden_size, batch_size)\n        activation_norm = %%BLANK_0%%\n        # activation_norm.shape => (hidden_size)\n        ##################### YOUR CODE ENDS HERE #######################\n        input_dict[name] += activation_norm / nsamples_dict[name]\n\n    hooks = []\n    for name, m in model.named_modules():\n        if isinstance(m, nn.Linear) and \"lm_head\" not in name:\n            hooks.append(\n                m.register_forward_hook(\n                    partial(add_batch, name=name)))\n\n    print(\"Collecting norm of input activations...\")\n    device = torch.device(\"cuda\" if torch.cuda.is_available() else \"cpu\")\n\n    pbar = tqdm.tqdm(samples)\n    for input_ids in pbar:\n        input_ids = input_ids.to(device)\n        model(input_ids)\n\n    for key in input_dict.keys():\n        input_dict[key].sqrt_()\n\n    for hook in hooks:\n        hook.remove()\n    return input_dict",
+          "answers": [
+            "torch.norm(x, p=2, dim=1) ** 2"
+          ],
+          "explanation": "1. 입력 activation의 feature별 L2 norm 제곱을 누적해 weight 중요도 계산에 사용할 통계를 만듭니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "입력 activation의 feature별 L2 norm 제곱을 누적해 weight 중요도 계산에 사용할 통계를 만듭니다."
+        },
+        {
+          "id": "ondevice-21",
+          "title": "LLM pruning · Wanda pruning",
+          "prompt": "",
+          "code": "@torch.no_grad()\ndef prune_wanda(model, sparsity, input_feat):\n    for n, m in model.named_modules():\n        if isinstance(m, nn.Linear) and \"lm_head\" not in n:\n            W = m.weight.data\n            ##################### YOUR CODE STARTS HERE #####################\n            row, col = %%BLANK_0%%\n            num_zeros_per_row = %%BLANK_1%%\n            importance = %%BLANK_2%%\n            threshold = %%BLANK_3%%\n            mask = %%BLANK_4%%\n            ##################### YOUR CODE ENDS HERE #######################\n            W.mul_(%%BLANK_5%%)",
+          "answers": [
+            "W.shape",
+            "round(col * sparsity)",
+            "torch.abs(W) * input_feat[n]",
+            "torch.kthvalue(importance, num_zeros_per_row, dim=1)[0]",
+            "importance > threshold.reshape(row, 1)",
+            "mask"
+          ],
+          "explanation": "1. weight 행렬의 행·열 수를 확인합니다.\n2. 각 행에서 제거할 연결 수를 계산합니다.\n3. weight 크기와 입력 activation 통계를 결합해 중요도를 계산합니다.\n4. 출력 행마다 threshold를 구합니다.\n5. 행별 threshold로 보존 mask를 생성합니다.\n6. mask를 weight에 적용해 불필요한 연결을 0으로 만듭니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "weight 행렬의 행·열 수를 확인합니다. 각 행에서 제거할 연결 수를 계산합니다."
+        },
+        {
+          "id": "ondevice-22",
+          "title": "Speculative Decoding · Draft, verification, accept/reject",
+          "prompt": "",
+          "code": "# =====================================================================\n# 3-2. Draft Generation\n# =====================================================================\n\n@torch.inference_mode()\ndef draft_tokens(model, x, cache, gamma):\n  tokens = []\n\n  ######################### 실습 시작 ########################\n\n  # TODO: 다음 draft token을 생성하세요.\n  for _ in range(%%BLANK_0%%):\n    x, cache = %%BLANK_1%%\n    tokens.append(x)\n\n  ######################### 실습 끝 ########################\n\n  return torch.cat(tokens, dim=-1), cache\n\n\n# =====================================================================\n# 3-3. Target Verification\n# =====================================================================\n\n@torch.inference_mode()\ndef verify_draft(target, x, drafted, cache):\n\n  ######################### 실습 시작 ########################\n\n  # TODO : 마지막 committed token과 draft token들을 하나의 sequence로 연결하세요.\n  verify_ids = %%BLANK_2%%\n\n  result = target(\n    verify_ids,\n    past_key_values=cache,\n    use_cache=True\n  )\n\n  preds = result.logits[0].argmax(-1)\n\n  ######################### 실습 끝 ########################\n\n  return preds, result.past_key_values\n\n# =====================================================================\n# 3-4. Accept / Reject\n# =====================================================================\n\ndef accept_draft(drafted, preds, gamma):\n\n  ######################### 실습 시작 ########################\n\n  #TODO: Draft와 Target prediction을 앞에서부터 비교하고 첫 mismatch에서 멈추세요.\n  n = 0\n  for i in range(gamma):\n    if drafted[0, i] == preds[i]:\n      n += 1\n    else:\n      break\n\n  new_tokens = %%BLANK_3%%\n\n  ######################### 실습 끝 ########################\n\n  return new_tokens, n\n\n# =====================================================================\n# 3-5. Speculative Decoding\n# =====================================================================\n\n@torch.inference_mode()\ndef speculative_decode(target, draft, ids, gamma=4, max_new_tokens=MAX_NEW):\n  out = ids.clone()\n\n  # Prefill\n  prefix = ids[:, :-1]\n  tc = target(prefix, use_cache=True).past_key_values\n  dc = draft(prefix, use_cache=True).past_key_values\n\n  n_new, rounds = 0, 0\n\n  torch.cuda.synchronize()\n  start = time.perf_counter()\n\n  while n_new < max_new_tokens:\n\n    # 1) Draft\n    x = out[:, dc.get_seq_length():]\n    drafted, dc = draft_tokens(draft, x, dc, gamma)\n\n    # 2) Verify\n    x = out[:, tc.get_seq_length():]\n    preds, tc = verify_draft(target, x, drafted, tc)\n\n    # 3) Accept / Reject\n    new_tokens, n = accept_draft(drafted, preds, gamma)\n\n    # 생성 길이 제한\n    new_tokens = new_tokens[:, :max_new_tokens - n_new]\n    out = torch.cat([out, new_tokens], dim=1)\n\n    n_new += new_tokens.shape[1]\n    rounds += 1\n\n    # Reject된 token의 KV 제거\n    keep_len = out.shape[1] - 1\n\n    for cache in (tc, dc):\n      if cache.get_seq_length() > keep_len:\n        cache.crop(keep_len - cache.get_seq_length())\n\n    if (new_tokens == EOS).any():\n      break\n\n  torch.cuda.synchronize()\n  decode_time = time.perf_counter() - start\n\n  return out, n_new / rounds, rounds, decode_time",
+          "answers": [
+            "gamma",
+            "greedy_step(model, x, cache)",
+            "torch.cat([x, drafted], dim=-1)",
+            "torch.cat([drafted[:, :n],preds[n].view(1, 1)],dim=1)"
+          ],
+          "explanation": "1. gamma개 draft token을 순차 생성합니다.\n2. 각 단계에서 draft model의 다음 token과 cache를 갱신합니다.\n3. 확정 token 뒤에 draft sequence를 붙여 target에 전달합니다.\n4. 일치한 draft prefix 뒤에 target 예측 token 하나를 추가합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "각 단계에서 draft model의 다음 token과 cache를 갱신합니다. 확정 token 뒤에 draft sequence를 붙여 target에 전달합니다."
+        },
+        {
+          "id": "ondevice-23",
+          "title": "DFlash · Parallel Block Drafting",
+          "prompt": "",
+          "code": "# =====================================================================\n# 5-1. [실습] Parallel Block Drafting\n#   한 번의 DFlash forward로 여러 draft token을 동시에 생성합니다.\n# =====================================================================\n\nimport dflash.student_block as student_block\n\n\ndef parallel_block_draft(\n  model,\n  target_hidden,\n  noise_embedding,\n  draft_position_ids,\n  past_key_values_draft,\n  output_head,\n  verify_size,\n):\n\n  global LAST_DRAFT\n\n  # DFlash drafter를 한 번만 forward\n  draft_hidden = model(\n    target_hidden=target_hidden,\n    noise_embedding=noise_embedding,\n    position_ids=draft_position_ids,\n    past_key_values=past_key_values_draft,\n    use_cache=True,\n  )\n\n  # 실제로 제안할 draft token 수\n  num_draft = verify_size - 1\n\n\n  ######################### 실습 시작 ########################\n\n  # To Do: 마지막 num_draft개의 hidden state만 선택하세요.\n  draft_hidden = %%BLANK_0%%\n\n  # 모든 draft 위치의 vocabulary logits을 계산하세요.\n  draft_logits = %%BLANK_1%%\n\n  # 각 위치에서 선택된 token을 구하세요.\n  draft_tokens = %%BLANK_2%%\n\n  ######################### 실습 끝 ########################\n\n  # 첫 번째 draft block만 저장\n  if LAST_DRAFT is None:\n    LAST_DRAFT = draft_tokens.detach().clone()\n\n  return draft_tokens\n\n  return draft_tokens\n\n\n# 구현을 DFlash generation에 연결\nstudent_block.parallel_block_draft = parallel_block_draft",
+          "answers": [
+            "draft_hidden[:, -num_draft:, :]",
+            "model.compute_logits(draft_hidden, output_head)",
+            "torch.argmax(draft_logits, dim=-1)"
+          ],
+          "explanation": "1. verify window에 필요한 마지막 hidden state만 선택합니다.\n2. 선택된 hidden state에서 각 위치의 vocabulary logits을 계산합니다.\n3. vocabulary 축에서 가장 높은 logit의 token을 모든 draft 위치에 대해 선택합니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "verify window에 필요한 마지막 hidden state만 선택합니다. 선택된 hidden state에서 각 위치의 vocabulary logits을 계산합니다."
+        },
+        {
+          "id": "ondevice-24",
+          "title": "Speculative Decoding · Tree attention mask",
+          "prompt": "",
+          "code": "# =====================================================================\n# 4-3. [실습 1] Tree Attention Mask\n# =====================================================================\n\nimport eagle.model.student_tree as student_tree\n\ndef build_tree_mask_and_positions(\n  mask_index_list,\n  total_tokens,\n  device=None\n):\n  # 자기 자신은 항상 볼 수 있음\n  tree_mask = torch.eye(\n    total_tokens + 1,\n    dtype=torch.bool,\n    device=device\n  )\n  tree_mask[:, 0] = True\n\n  ######################### 실습 시작 ########################\n\n  # ToDo: child가 parent가 볼 수 있는 node들을 그대로 볼 수 있게 하세요.\n  # |= 는 OR 결과를 왼쪽에 저장하는 연산입니다.\n  for child, parent in enumerate(mask_index_list, start=1):\n    tree_mask[child] |= %%BLANK_0%%\n\n  ######################### 실습 끝 ########################\n\n  # 보이는 node 수를 이용해 Tree depth 계산\n  tree_position_ids = tree_mask.sum(dim=1).long() - 1\n  tree_mask = tree_mask.float()[None, None]\n  return tree_mask, tree_position_ids\n\n# 구현을 실제 EAGLE에 연결\nstudent_tree.build_tree_mask_and_positions = build_tree_mask_and_positions",
+          "answers": [
+            "tree_mask[parent]"
+          ],
+          "explanation": "1. 각 child의 attention mask에 parent가 볼 수 있는 위치를 OR로 합칩니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "각 child의 attention mask에 parent가 볼 수 있는 위치를 OR로 합칩니다."
+        },
+        {
+          "id": "ondevice-25",
+          "title": "Speculative Decoding · Tree verification",
+          "prompt": "",
+          "code": "# =====================================================================\n# 4-4. [실습 2] Tree Verification\n# =====================================================================\n\nimport eagle.model.ea_model as ea_module\n\ndef tree_decoding(\n  model,\n  tree_candidates,\n  past_key_values,\n  tree_position_ids,\n  input_ids,\n  retrieve_indices,\n):\n  position_ids = %%BLANK_0%%\n  if position_ids.dim() == 1:\n    position_ids = position_ids.unsqueeze(0)\n\n\n  ######################### 실습 시작 ########################\n\n  # To Do: Tree candidate 전체를 Target model에 한 번에 입력하세요.\n  outputs, tree_logits, hidden_state = model(\n    tree_candidates,\n    output_orig=True,\n    past_key_values=past_key_values,\n    position_ids=position_ids,\n  )\n\n  ######################### 실습 끝 ########################\n\n  # 아래 부분은 EAGLE-3 내부 처리를 위해 제공\n  if model.use_eagle3:\n    device = model.ea_layer.lm_head.weight.device\n    states = [x.to(device) for x in outputs[\"hidden_states\"]]\n    hidden_state = torch.cat(states, dim=-1)\n  logits = tree_logits[0, retrieve_indices]\n\n  return logits, hidden_state, outputs\n\n\n# 구현을 EAGLE에 연결\nea_module.tree_decoding = tree_decoding",
+          "answers": [
+            "tree_position_ids + input_ids.shape[1]"
+          ],
+          "explanation": "1. tree 내부 상대 position에 prefix 길이를 더해 target 입력의 절대 position을 만듭니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "tree 내부 상대 position에 prefix 길이를 더해 target 입력의 절대 position을 만듭니다."
+        },
+        {
+          "id": "ondevice-26",
+          "title": "Speculative Decoding · Tree acceptance",
+          "prompt": "",
+          "code": "# =====================================================================\n# 4-5. [실습 3] Tree Acceptance\n# =====================================================================\n\ndef evaluate_posterior(\n  logits,\n  candidates,\n  logits_processor,\n):\n\n  # 본 실습에서는 Greedy Decoding만 사용\n  assert logits_processor is None\n\n  # 각 branch에서 Draft와 Target prediction 비교\n  matches = (\n    candidates[:, 1:].to(logits.device)\n    == logits[:, :-1].argmax(dim=-1)\n  ).int()\n\n  # 첫 mismatch 전까지 연속으로 맞은 token 수\n  accept_lengths = torch.cumprod(\n    matches,\n    dim=1\n  ).sum(dim=1)\n\n\n  ######################### 실습 시작 ########################\n\n  # To Do: 가장 길게 일치한 branch와 그 accept length를 선택하세요.\n  best_candidate = %%BLANK_0%%\n  accept_length = %%BLANK_1%%\n\n  ######################### 실습 끝 ########################\n\n  sample_p = logits[\n    best_candidate,\n    accept_length\n  ]\n\n  return best_candidate, accept_length, sample_p\n\n\n# 구현을 EAGLE에 연결\nea_module.evaluate_posterior = evaluate_posterior",
+          "answers": [
+            "accept_lengths.argmax()",
+            "accept_lengths[best_candidate]"
+          ],
+          "explanation": "1. 연속 일치 길이가 가장 긴 branch의 index를 선택합니다.\n2. 선택된 branch의 일치 길이를 반환에 사용할 수락 길이로 읽습니다.",
+          "hint": "코드의 입력과 출력 형태, 주변 단계의 역할을 살펴보세요. 필요한 연산이 무엇인지 먼저 정리한 뒤 빈칸을 채워 보세요.",
+          "concept": "연속 일치 길이가 가장 긴 branch의 index를 선택합니다. 선택된 branch의 일치 길이를 반환에 사용할 수락 길이로 읽습니다."
+        }
+      ]
+    }
+  ]
+}
