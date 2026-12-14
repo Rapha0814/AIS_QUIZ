@@ -40,8 +40,9 @@
     h2 { margin:0 0 12px;font-size:25px;line-height:1.3;letter-spacing:-.04em; }
     .prompt { color:#525c6a;white-space:pre-wrap;margin:0 0 20px; }
     .code-wrap { margin:18px 0 8px;position:relative; }
-    pre { margin:0;padding:18px;background:#171b24;color:#e4e8f0;border-radius:11px;overflow:auto;max-height:42vh;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre; }
+    pre { margin:0;padding:18px;background:#171b24;color:#e4e8f0;border-radius:11px;overflow:auto;max-height:42vh;font:15px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre; }
     .slot-wrap { position:relative;display:inline-flex;vertical-align:middle;align-items:center;margin:0 2px; }
+    .slot-number { margin-right:3px;color:#f4c96b;font:700 11px/1 sans-serif;white-space:nowrap; }
     .slot-input { width:10ch;min-width:7ch;max-width:34ch;border:1px solid #f0bc53;border-radius:5px;padding:2px 5px;background:#fff7df;color:#20252d;outline:0;font:inherit;line-height:1.35; }
     .slot-input.active { border-color:#91a7ff;background:#edf1ff;box-shadow:0 0 0 2px #315efb35; }
     .slot-input.correct { border-color:#43a875;background:#edfff5;color:#155f3c; }
@@ -63,7 +64,7 @@
     .result.correct { background:#f0faf4;border-color:#c7ead5;color:var(--green); }
     .result.incorrect { background:#fff5f3;border-color:#f3d0ca;color:var(--red); }
     .result-title { font-weight:750;margin-bottom:5px; }
-    .result-explanation { color:#48515c;white-space:pre-wrap;font-size:13px;margin-top:9px; }
+    .result-explanation { color:#48515c;white-space:pre-wrap;font-size:15px;margin-top:9px; }
     .expected { font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#35404c;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:9px; }
     .right-panel { border-left:1px solid var(--line);padding:28px 20px;background:#f7f8fa; }
     .hint-card,.concept-section { padding:0;border-radius:13px;overflow:hidden;box-shadow:0 2px 8px #20252d08; }
@@ -159,7 +160,7 @@
       function selectCourse(i){courseIndex=i;position=0;if(wrongOnly)resetReviewList();render();}
       function updateCourseCounts(){for(const c of data.courses){const n=courseCounts(c),el=courseList.querySelector(`[data-count-for="${c.id}"]`),option=[...mobileCourse.options].find(o=>o.dataset.courseId===c.id);if(el)el.textContent=`${n.correct}/${n.wrong}/${n.total}`;if(option)option.textContent=`${c.name} · ${n.correct}/${n.wrong}/${n.total}`;}}
       function normalize(s){return String(s).replace(/\r/g,'').trim().replace(/\s+/g,' ');}
-      function showResult(q,latest){const box=$('result');if(!latest){box.className='result';box.innerHTML='';return;}box.className=`result show ${latest.correct?'correct':'incorrect'}`;const count=latest.slots.filter(x=>x&&x.correct).length;box.innerHTML=`<div class="result-title">${latest.correct?'모든 답이 정답입니다!':`정답 ${count}/${q.answers.length}개 · 틀린 답을 확인해 다시 풀 수 있어요.`}</div><div class="result-explanation"><strong>해설</strong><br>${escapeHtml(q.explanation||'해설이 등록되어 있지 않습니다.')}</div>`;}
+      function showResult(q,latest){const box=$('result');if(!latest){box.className='result';box.innerHTML='';return;}box.className=`result show ${latest.correct?'correct':'incorrect'}`;const count=latest.slots.filter(x=>x&&x.correct).length;const answers=q.answers.map((answer,i)=>`<li><code>${escapeHtml(answer)}</code></li>`).join('');box.innerHTML=`<div class="result-title">${latest.correct?'모든 답이 정답입니다!':`정답 ${count}/${q.answers.length}개 · 틀린 답을 확인해 다시 풀 수 있어요.`}</div><div class="result-explanation"><strong>정답</strong><ol>${answers}</ol><strong>해설</strong><br>${escapeHtml(q.explanation||'해설이 등록되어 있지 않습니다.')}</div>`;}
       function renderCode(q,state){
         const draftMode=Array.isArray(state.draft)||!state.latest;
         const draft=Array.isArray(state.draft)?state.draft:[];
@@ -173,7 +174,7 @@
           const width=Math.min(34,Math.max(8,String(entry.value||'').length+2));
           const disabled=!draftMode||entry.checked||i!==active;
           const status=entry.checked?`<span class="slot-mark">${entry.correct?'✓':'×'}</span>`:'';
-          return `<span class="slot-wrap"><input class="slot-input ${classes.slice(1).join(' ')}" data-slot="${i}" aria-label="빈칸 ${i+1} 답안" value="${escapeHtml(entry.value||'')}" style="width:${width}ch" ${disabled?'disabled':''} autocomplete="off" spellcheck="false">${status}</span>`;
+          return `<span class="slot-wrap"><span class="slot-number" aria-hidden="true">[${i+1}]</span><input class="slot-input ${classes.slice(1).join(' ')}" data-slot="${i}" aria-label="빈칸 ${i+1} 답안" value="${escapeHtml(entry.value||'')}" style="width:${width}ch" ${disabled?'disabled':''} autocomplete="off" spellcheck="false">${status}</span>`;
         });
         $('questionCode').querySelectorAll('.slot-input:not(:disabled)').forEach(input=>{
           input.addEventListener('input',()=>{const i=Number(input.dataset.slot),s=stateFor(q);s.draft=s.draft||Array.from({length:q.answers.length},()=>null);s.draft[i]={...(s.draft[i]||{}),value:input.value,checked:false};input.style.width=`${Math.min(34,Math.max(8,input.value.length+2))}ch`;save();});
